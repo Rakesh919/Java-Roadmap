@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Java Backend Prep Tracker</title>
+<style>
+:root{--bg:#0b0f1a;--card:#121829;--tx:#e8ecf8;--mu:#8590ac;--bd:#232c45;--ac:#8b5cf6;--L:#ff5d73;--M:#ffb84d;--H:#35e0a1;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f1a;--card:#121829;--tx:#e8ecf8;--mu:#8590ac;--bd:#232c45;--ac:#8b5cf6;--L:#ff5d73;--M:#ffb84d;--H:#35e0a1;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(800px 400px at 10% -10%,#8b5cf633,transparent),radial-gradient(700px 400px at 100% 0,#35e0a122,transparent),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}
+.mu{color:var(--mu);font-size:13px}
+.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5;background:var(--card);padding:14px 16px;border:1px solid var(--bd);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+h1{background:linear-gradient(90deg,var(--ac),var(--H));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:24px}
+.q{flex:1;min-width:140px;font:inherit;font-size:13px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:5px 12px}
+.tb button{border-radius:999px}
+.bar{height:12px;background:var(--bd);border-radius:999px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--H));border-radius:999px;width:0;transition:width .4s ease}
+.st{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.st b{font-weight:600}
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button,select{font:inherit;font-size:13px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:14px 0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+summary{padding:14px 16px;cursor:pointer;font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:8px;list-style:none;background:linear-gradient(90deg,color-mix(in srgb,var(--H) 16%,transparent) var(--p,0%),transparent var(--p,0%))}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'\25B8';margin-right:8px;color:var(--mu);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+summary{align-items:center}summary span{margin-left:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:radial-gradient(closest-side,var(--card) 76%,transparent 79%),conic-gradient(var(--H) var(--p,0%),var(--bd) 0)}
+summary span{font-weight:400;color:var(--mu);font-size:13px;white-space:nowrap}
+.b{padding:0 14px 12px}
+h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-left:3px solid transparent;border-radius:4px}
+.r:hover{background:var(--bg)}
+.r label{display:flex;gap:8px;align-items:center;flex:1;cursor:pointer}
+.r input{width:17px;height:17px;accent-color:var(--ac);flex:none}
+.r.done label span{text-decoration:line-through;color:var(--mu)}
+.cf{display:flex;gap:4px;flex:none}
+.cf button{padding:2px 10px;border-radius:999px;font-size:12px;color:var(--mu)}
+.cf button.a{color:var(--bg);font-weight:600}
+.cf button.a[data-l=L]{background:var(--L);border-color:var(--L)}
+.cf button.a[data-l=M]{background:var(--M);border-color:var(--M)}
+.cf button.a[data-l=H]{background:var(--H);border-color:var(--H)}
+@media(max-width:560px){.r{flex-wrap:wrap}.cf{margin-left:25px}.w{padding:10px}}
+.r.lv-L{border-left-color:var(--L)}.r.lv-M{border-left-color:var(--M)}.r.lv-H{border-left-color:var(--H)}
+.f-todo .r.done,.f-low .r:not(.lv-L){display:none}
+.hero{padding:6px 2px 14px}
+h1{font-family:ui-monospace,Menlo,Consolas,monospace}
+#lv{margin:10px 0}#lv b{color:var(--H);font-family:ui-monospace,Menlo,monospace;font-size:18px}
+.hm{display:flex;flex-wrap:wrap;gap:3px;padding:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.hm b{width:9px;height:9px;border-radius:2px;background:var(--bd);cursor:pointer}
+.hm b.k{background:var(--ac)}.hm b.L{background:var(--L)}.hm b.M{background:var(--M)}.hm b.H{background:var(--H);box-shadow:0 0 5px var(--H)}
+</style></head><body><div class="w">
+<div class="hero"><h1>Java Backend Prep Tracker</h1><div class="mu">Tick topics, rate confidence, level up.</div><div id="lv"></div><div id="hm" class="hm"></div><div class="mu" style="margin-top:6px">Each square is a topic: grey = pending, purple = done, red/amber/green = Low/Med/High. Click one to jump to it.</div></div>
+<div class="top">
+
+<div class="bar"><i id="pb"></i></div>
+<div class="st" id="st"></div>
+<div class="tb"><input id="q" class="q" placeholder="Search topics..."><button class="on" data-f="">All</button><button data-f="f-todo">Not done</button><button data-f="f-low">Low confidence</button><button id="ex">Expand/collapse</button><button id="rs">Reset</button></div>
+</div>
+<div id="app"></div>
+<p class="mu">Progress saves automatically in this browser. Rows marked "NEW" are extra market-demand topics.</p>
+</div>
+<script>
+const D=[
+["Core Java (25%)",[
+["OOP","Class and object|Encapsulation|Inheritance|Polymorphism|Abstraction|Interface vs abstract class|Overloading vs overriding|Compile-time vs runtime polymorphism|Association, aggregation, composition|IS-A vs HAS-A|SOLID principles|Composition vs inheritance"],
+["Fundamentals","JDK vs JRE vs JVM|Primitive vs reference types|Pass-by-value|Stack vs heap|String, StringBuilder, StringBuffer|String immutability and pool|== vs equals()|equals/hashCode contract|final, finally, finalize|Static members|Access modifiers|Constructors|Exception hierarchy|Checked vs unchecked|Custom exceptions|Generics|Wrapper classes, autoboxing|Serialization basics|Shallow vs deep copy|Immutable classes"],
+["Collections","Collection hierarchy|List, Set, Queue, Map|ArrayList vs LinkedList|HashSet vs TreeSet|HashMap vs Hashtable|HashMap internals|Collision handling|Resizing and load factor|ConcurrentHashMap|HashMap vs ConcurrentHashMap|Comparable vs Comparator|Iterator vs ListIterator|Fail-fast vs fail-safe|PriorityQueue and Deque"],
+["Java 8","Lambdas|Functional interfaces|Predicate, Function, Consumer, Supplier|Bi-variants|Method references|Stream API|Intermediate vs terminal ops|filter, map, flatMap|sorted, distinct, reduce|collect, groupingBy, partitioningBy|findFirst vs findAny|Optional, orElse vs orElseGet|Default and static interface methods|Parallel streams|java.time API|CompletableFuture basics|Solved 10+ Stream problems"],
+["Java 9-17","Modules (awareness)|var|String: isBlank, lines, strip|HTTP Client|Text blocks|Records|Pattern matching instanceof|Sealed classes|Switch expressions|Helpful NPEs"],
+["Java 21-25","Virtual threads|Record patterns|Pattern matching for switch|Sequenced collections|String templates withdrawn|Scoped values|Structured concurrency (preview)|Flexible constructor bodies|Module import declarations|Compact source files|Primitive patterns (preview)"],
+["Concurrency","Process vs thread|Thread lifecycle|Runnable vs Callable|Thread vs ExecutorService|Future vs CompletableFuture|Synchronization|Race conditions|Deadlocks|volatile|Atomic classes|Locks|Thread safety|Thread pools|Virtual threads"],
+["JVM","JVM architecture|Class loading|Heap and stack|Garbage collection|Young and old generations|Common GCs|Memory leaks|OutOfMemoryError|StackOverflowError|JIT compiler"]]],
+["Spring and Spring Boot (25%)",[
+["Spring Core","IoC and DI|BeanFactory vs ApplicationContext|Bean lifecycle|Bean scopes|@Component/@Service/@Repository/@Controller|@Bean vs @Component|@Configuration|@Autowired|Constructor vs field injection|@Qualifier vs @Primary|Component scanning|Circular dependencies|Spring AOP basics"],
+["Spring Boot","Spring vs Spring Boot|Auto-configuration|Starters|Startup process|Properties vs YAML|Profiles|Externalized config|@ConfigurationProperties|Embedded server|Actuator|Logging"],
+["MVC and REST","DispatcherServlet|Request lifecycle|HandlerMapping/Adapter|Mapping annotations|@PathVariable, @RequestParam, @RequestBody|DTO vs Entity|Validation (@Valid, @NotNull)|@ControllerAdvice|Filters vs Interceptors|CORS|Pagination and sorting|Status codes|Idempotency|API versioning"],
+["Transactions","@Transactional|ACID|Propagation|Isolation|Rollback rules|Read-only transactions|Self-invocation problem|Dirty checking|Optimistic vs pessimistic locking"]]],
+["Hibernate and JPA (10%)",[
+["JPA","ORM|JPA vs Hibernate vs Spring Data JPA|Entity lifecycle states|EntityManager, persistence context|First and second-level cache|One-to-One, One-to-Many, Many-to-One, Many-to-Many|Lazy vs eager|Cascade types, orphanRemoval|Owning side|JPQL vs native|Derived queries|save vs saveAndFlush|N+1 problem|Fetch join|Entity graphs|Optimistic/pessimistic locking, @Version"]]],
+["SQL and Database (15%)",[
+["Fundamentals","DDL, DML, DQL, DCL, TCL|CRUD|WHERE, ORDER BY|GROUP BY, HAVING|DISTINCT, aggregates|CASE|LIMIT, OFFSET"],
+["Joins and queries","INNER, LEFT, RIGHT, FULL, CROSS joins|Self join|Subqueries, correlated|UNION vs UNION ALL|CTEs|Window functions|ROW_NUMBER, RANK, DENSE_RANK"],
+["Concepts","PK, FK, unique|Indexes, composite indexes|Clustered vs non-clustered|Normalization/denormalization|Transactions, isolation levels|Dirty, non-repeatable, phantom reads|DB deadlocks|Execution plan|Query optimization"],
+["Practice queries","Second-highest salary|Duplicate records|Above department average|Top earner per department|Top 3 per department|Customers with no orders|Departments with 5+ employees|Joined in last 6 months|Latest order per customer|Rows in one table not another"]]],
+["Redis (5%)",[
+["Redis","What and why caching|Redis vs PostgreSQL|Cache-aside|Read/write-through|TTL|Eviction policies|String, Hash, List, Set, Sorted Set|Invalidation|Cache stampede|RDB vs AOF|Pub/sub|Distributed caching|Spring Boot integration|@Cacheable, @CachePut, @CacheEvict|Practical: cached API with TTL"]]],
+["Docker (5%)",[
+["Docker","Image vs container|Engine and daemon|Dockerfile, layers|FROM, RUN, COPY, EXPOSE, CMD, ENTRYPOINT|Build, run, stop|Port mapping|Volumes, bind mounts|Networks|Env variables|Compose|Logs|Multi-stage builds|Practical: app + Postgres + Redis in Compose"]]],
+["Kafka (5%)",[
+["Kafka","Kafka vs RabbitMQ|Broker, topic, partition, offset|Producer, consumer, groups|Replication, leader/follower|Ordering|Acks|At-most/at-least/exactly-once|Consumer lag|Retry, dead-letter topic|Idempotent producer|Spring Boot integration|Practical: order-created event"]]],
+["Microservices (5%)",[
+["Architecture","Monolith vs microservices|Service discovery|API Gateway|REST vs messaging|Sync vs async|Load balancing|Circuit breaker|Retry and timeout|Rate limiting|Distributed tracing|Centralized config|Database per service|Saga|Eventual consistency|Resilience patterns"]]],
+["Security: Spring Security, JWT, OAuth2, Keycloak",[
+["Spring Security","AuthN vs AuthZ|SecurityFilterChain|SecurityContext|AuthenticationManager/Provider|UserDetailsService|PasswordEncoder, BCrypt|RBAC|@PreAuthorize|CSRF, CORS|Session vs stateless"],
+["JWT and refresh tokens","Header, payload, signature|Create and validate|Expiry|Access vs refresh token|Refresh token rotation|Token storage|Revocation|Logout workflow|Signing algorithms|JWT pitfalls"],
+["OAuth2 and Keycloak","OAuth2, OIDC|Authorization Code flow|Client Credentials flow|Realm, client, users, roles|Resource Server|JWT validation with Keycloak|Role mapping"],
+["Best practices","HTTPS|Password hashing|No hardcoded secrets|Input validation|SQL injection prevention|Least privilege|Rate limiting|No sensitive logging|Practical: secure APIs with JWT/Keycloak"]]],
+["Other backend essentials",[
+["Testing","Unit vs integration|JUnit 5|Mockito, mock vs spy|@Mock vs @InjectMocks|@SpringBootTest, @WebMvcTest|Testing REST, service, repository"],
+["Tools","Maven lifecycle, scopes|Git branching, PRs|Postman|Swagger/OpenAPI|Linux basics|Reading logs"],
+["Production thinking","Debug a failed API|Investigate slow API|Find slow SQL|Avoid duplicate requests|Handle concurrent updates|Health monitoring|Config management"]]],
+["NEW: Market-demand extras for 2.5 yrs",[
+["Modern stack","Spring Boot 3 + Jakarta EE migration|Java 17/21 as baseline|Spring WebFlux/reactive awareness|WebClient / RestClient / OpenFeign|Spring Cloud (Gateway, Config, Eureka)|Resilience4j|Flyway or Liquibase migrations|MapStruct and Lombok|Spring Data JPA specifications/projections|Spring Batch / @Scheduled awareness|gRPC and GraphQL awareness"],
+["Design and architecture","Design patterns (Singleton, Factory, Builder, Strategy, Observer)|Layered vs hexagonal/clean architecture|DDD basics|REST maturity, HATEOAS awareness|Outbox pattern|CQRS and event sourcing awareness|12-factor app|Idempotency keys"],
+["Quality and DevOps","Testcontainers|Test coverage (JaCoCo)|SonarQube and code quality|CI/CD with Jenkins or GitHub Actions|Kubernetes basics|Basic AWS (EC2, S3, RDS, IAM)|Observability: Micrometer, Prometheus, Grafana|ELK / structured logging|Thread dump and heap dump analysis|Performance tuning (connection pool, JVM flags)"],
+["DSA and problem solving","Arrays and strings|Hashing / two sum patterns|Two pointers, sliding window|Recursion and backtracking|Linked list, stack, queue|Trees and BFS/DFS|Sorting and binary search|Big-O analysis|50+ LeetCode easy/medium solved"],
+["System design basics","Scaling and load balancing|Caching strategies|Indexing, sharding, replication|SQL vs NoSQL|CAP theorem|Message queues|Design: URL shortener|Design: order system|Design: notification service|Design: rate limiter"],
+["Interview readiness","Explain your project architecture end to end|Resume tuned for backend roles|Behavioral stories (STAR)|Explain a production bug you fixed|Using AI tools well in development|2 mock interviews done|Salary expectation research|LinkedIn and Naukri profiles updated"]]]
+];
+const K="javaTrackV1";let S={};try{S=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let h="";
+D.forEach((s,i)=>{h+=`<details open data-s="${i}"><summary>${esc(s[0])}<span></span></summary><div class="b">`;
+s[1].forEach((g,j)=>{h+=`<h4>${esc(g[0])}</h4>`;g[1].split("|").forEach((t,k)=>{const id=i+"-"+j+"-"+k;
+h+=`<div class="r" data-id="${id}"><label><input type="checkbox"><span>${esc(t)}</span></label><div class="cf"><button data-l="L">Low</button><button data-l="M">Med</button><button data-l="H">High</button></div></div>`})});
+h+="</div></details>"});
+app.innerHTML=h;hm.innerHTML=[...document.querySelectorAll(".r")].map(r=>'<b data-id="'+r.dataset.id+'"></b>').join("");hm.onclick=e=>{const b=e.target.closest("b");if(!b)return;const r=document.querySelector('.r[data-id="'+b.dataset.id+'"]');r.closest("details").open=true;r.scrollIntoView({block:"center"});r.style.outline="2px solid var(--ac)";setTimeout(()=>r.style.outline="",1500)};
+function paint(){let n=0,d=0,c={L:0,M:0,H:0};
+document.querySelectorAll(".r").forEach(r=>{const v=S[r.dataset.id]||[0,""];n++;if(v[0])d++;if(v[1])c[v[1]]++;
+r.querySelector("input").checked=!!v[0];r.querySelectorAll(".cf button").forEach(b=>b.classList.toggle("a",b.dataset.l===v[1]));
+r.classList.toggle("done",!!v[0]);r.className=r.className.replace(/ lv-\w/,"")+(v[1]?" lv-"+v[1]:"")});
+document.querySelectorAll("details").forEach(e=>{const rs=e.querySelectorAll(".r");let x=0;rs.forEach(r=>{if((S[r.dataset.id]||[])[0])x++});e.querySelector("span").textContent=x+"/"+rs.length;e.style.setProperty("--p",(x/rs.length*100)+"%")});
+pb.style.width=(d/n*100)+"%";
+let xp=0,nx="";document.querySelectorAll(".r").forEach(r=>{const v=S[r.dataset.id]||[0,""];xp+=v[0]*10+(v[0]?({H:10,M:5})[v[1]]||0:0);if(!nx&&(!v[0]||v[1]==="L"))nx=r.querySelector("span").textContent;hm.querySelector('[data-id="'+r.dataset.id+'"]').className=v[1]||(v[0]?"k":"")});
+const fr=xp/(n*20),T=["Rookie","Coder","Builder","Engineer","Senior-ready","Interview ready"],li=[.1,.25,.45,.65,.85].filter(x=>fr>=x).length;
+lv.innerHTML=`<b>LVL ${li+1} · ${T[li]}</b> <span class="mu">${xp} / ${n*20} XP (done = 10, +5 Med, +10 High)</span><div class="mu">Next quest: ${nx||"all clear!"}</div>`;
+st.innerHTML=`<b>${d}/${n} done (${Math.round(d/n*100)}%)</b><span style="color:var(--L)">Low: ${c.L}</span><span style="color:var(--M)">Medium: ${c.M}</span><span style="color:var(--H)">High: ${c.H}</span>`}
+app.addEventListener("change",e=>{const r=e.target.closest(".r");if(!r)return;const v=S[r.dataset.id]||[0,""];
+v[0]=e.target.checked?1:0;S[r.dataset.id]=v;sv();paint()});
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-f]").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.body.className=b.dataset.f});
+let op=true;ex.onclick=()=>{op=!op;document.querySelectorAll("details").forEach(d=>d.open=op)};
+let rr=0;rs.onclick=()=>{if(!rr){rr=1;rs.textContent="Click again to confirm";setTimeout(()=>{rr=0;rs.textContent="Reset"},3000)}else{S={};sv();paint();rr=0;rs.textContent="Reset"}};
+app.addEventListener("click",e=>{const b=e.target.closest(".cf button");if(!b)return;const r=b.closest(".r"),v=S[r.dataset.id]||[0,""];v[1]=v[1]===b.dataset.l?"":b.dataset.l;S[r.dataset.id]=v;sv();paint()});
+q.oninput=()=>{const t=q.value.toLowerCase();document.querySelectorAll(".r").forEach(r=>r.style.display=r.querySelector("span").textContent.toLowerCase().includes(t)?"":"none")};
+paint();
+</script></body></html>
