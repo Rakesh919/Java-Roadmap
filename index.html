@@ -41,10 +41,14 @@ h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05e
 .cf button.a[data-l=L]{background:var(--L);border-color:var(--L)}
 .cf button.a[data-l=M]{background:var(--M);border-color:var(--M)}
 .cf button.a[data-l=H]{background:var(--H);border-color:var(--H)}
-@media(max-width:560px){.r{flex-wrap:wrap}.cf{margin-left:25px}.w{padding:10px}}
+@media(max-width:560px){.w{padding:10px}}
 .r.lv-L{border-left-color:var(--L)}.r.lv-M{border-left-color:var(--M)}.r.lv-H{border-left-color:var(--H)}
 .f-todo .r.done,.f-low .r:not(.lv-L){display:none}
 .hero{padding:6px 2px 14px}
+.cy{display:none}
+.r input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;border:2px solid var(--mu);border-radius:6px;background:transparent;margin:0;cursor:pointer}
+.r input:checked{background:var(--ac);border-color:var(--ac)}
+.r input:checked::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 #nav{position:fixed;z-index:40;left:0;top:0;bottom:0;width:270px;background:var(--card);border-right:1px solid var(--bd);padding:calc(env(safe-area-inset-top,0px) + 16px) 12px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;transition:transform .25s}
 .brand{font:700 17px ui-monospace,Menlo,monospace;padding:4px 10px 14px;background:linear-gradient(90deg,var(--ac),var(--H));-webkit-background-clip:text;background-clip:text;color:transparent}
 #nl{display:flex;flex-direction:column;gap:3px}
@@ -61,7 +65,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mb{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--bd)}
 .mb button{font-size:18px;padding:4px 12px}.mb b{flex:1;font-size:15px}.mb span{font-size:13px;color:var(--H);font-weight:600}
 .top{position:static}.q{flex-basis:100%}.w{max-width:none}h1{font-size:20px}
-.r{padding:9px 6px}.r input{width:21px;height:21px}.cf button{padding:5px 12px;font-size:13px}}
+.r{padding:11px 4px;border-bottom:1px solid var(--bd);border-radius:0;gap:10px;align-items:flex-start}.b{padding:0 10px 8px}.r label{min-width:0;align-items:flex-start;line-height:1.35;word-break:break-word}.r input{width:22px;height:22px}.cf button:not(.cy){display:none}.cf button.cy{display:block;min-width:58px;padding:6px 10px;font-size:12px;border-radius:999px}}
 h1{font-family:ui-monospace,Menlo,Consolas,monospace}
 #lv{margin:10px 0}#lv b{color:var(--H);font-family:ui-monospace,Menlo,monospace;font-size:18px}
 .hm{display:flex;flex-wrap:wrap;gap:3px;padding:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
@@ -132,7 +136,7 @@ const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 let h="";
 D.forEach((s,i)=>{h+=`<details open data-s="${i}"><summary>${esc(s[0])}<span></span></summary><div class="b">`;
 s[1].forEach((g,j)=>{h+=`<h4>${esc(g[0])}</h4>`;g[1].split("|").forEach((t,k)=>{const id=i+"-"+j+"-"+k;
-h+=`<div class="r" data-id="${id}"><label><input type="checkbox"><span>${esc(t)}</span></label><div class="cf"><button data-l="L">Low</button><button data-l="M">Med</button><button data-l="H">High</button></div></div>`})});
+h+=`<div class="r" data-id="${id}"><label><input type="checkbox"><span>${esc(t)}</span></label><div class="cf"><button class="cy">Rate</button><button data-l="L">Low</button><button data-l="M">Med</button><button data-l="H">High</button></div></div>`})});
 h+="</div></details>"});
 const IC=["☕","🌱","🧬","🗄️","⚡","🐳","📨","🧩","🔐","🛠️","🚀"];let cur=-1;const nm=s=>s.replace(/ \(\d+%\)/,"");
 nl.innerHTML='<button data-c="-1"><b>🏠</b><span>Overview</span></button>'+D.map((s,i)=>`<button data-c="${i}"><b>${IC[i]}</b><span>${esc(nm(s[0]))}</span><em></em></button>`).join("");
@@ -143,7 +147,7 @@ mn.onclick=()=>{nav.classList.add("open");bk.classList.add("open")};bk.onclick=(
 app.innerHTML=h;hm.innerHTML=[...document.querySelectorAll(".r")].map(r=>'<b data-id="'+r.dataset.id+'"></b>').join("");hm.onclick=e=>{const b=e.target.closest("b");if(!b)return;const r=document.querySelector('.r[data-id="'+b.dataset.id+'"]');go(+r.closest("details").dataset.s);r.scrollIntoView({block:"center"});r.style.outline="2px solid var(--ac)";setTimeout(()=>r.style.outline="",1500)};
 function paint(){let n=0,d=0,c={L:0,M:0,H:0};
 document.querySelectorAll(".r").forEach(r=>{const v=S[r.dataset.id]||[0,""];n++;if(v[0])d++;if(v[1])c[v[1]]++;
-r.querySelector("input").checked=!!v[0];r.querySelectorAll(".cf button").forEach(b=>b.classList.toggle("a",b.dataset.l===v[1]));
+r.querySelector("input").checked=!!v[0];r.querySelectorAll(".cf button").forEach(b=>{if(b.classList.contains("cy")){b.dataset.l=v[1];b.textContent=({L:"Low",M:"Med",H:"High"})[v[1]]||"Rate"}b.classList.toggle("a",!!v[1]&&b.dataset.l===v[1])});
 r.classList.toggle("done",!!v[0]);r.className=r.className.replace(/ lv-\w/,"")+(v[1]?" lv-"+v[1]:"")});
 document.querySelectorAll("details").forEach(e=>{const rs=e.querySelectorAll(".r");let x=0;rs.forEach(r=>{if((S[r.dataset.id]||[])[0])x++});e.querySelector("span").textContent=x+"/"+rs.length;e.style.setProperty("--p",(x/rs.length*100)+"%")});
 pb.style.width=(d/n*100)+"%";
@@ -157,7 +161,7 @@ v[0]=e.target.checked?1:0;S[r.dataset.id]=v;sv();paint()});
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-f]").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.body.className=b.dataset.f});
 let op=true;ex.onclick=()=>{op=!op;document.querySelectorAll("details").forEach(d=>d.open=op)};
 let rr=0;rs.onclick=()=>{if(!rr){rr=1;rs.textContent="Click again to confirm";setTimeout(()=>{rr=0;rs.textContent="Reset"},3000)}else{S={};sv();paint();rr=0;rs.textContent="Reset"}};
-app.addEventListener("click",e=>{const b=e.target.closest(".cf button");if(!b)return;const r=b.closest(".r"),v=S[r.dataset.id]||[0,""];v[1]=v[1]===b.dataset.l?"":b.dataset.l;S[r.dataset.id]=v;sv();paint()});
+app.addEventListener("click",e=>{const b=e.target.closest(".cf button");if(!b)return;const r=b.closest(".r"),v=S[r.dataset.id]||[0,""];const cyc={"":"L",L:"M",M:"H",H:""};v[1]=b.classList.contains("cy")?cyc[v[1]]:(v[1]===b.dataset.l?"":b.dataset.l);S[r.dataset.id]=v;sv();paint()});
 q.oninput=()=>{go(cur);const t=q.value.toLowerCase();document.querySelectorAll(".r").forEach(r=>r.style.display=r.querySelector("span").textContent.toLowerCase().includes(t)?"":"none")};
 paint();go(-1);
 </script></body></html>
