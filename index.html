@@ -45,12 +45,29 @@ h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05e
 .r.lv-L{border-left-color:var(--L)}.r.lv-M{border-left-color:var(--M)}.r.lv-H{border-left-color:var(--H)}
 .f-todo .r.done,.f-low .r:not(.lv-L){display:none}
 .hero{padding:6px 2px 14px}
+#nav{position:fixed;z-index:40;left:0;top:0;bottom:0;width:270px;background:var(--card);border-right:1px solid var(--bd);padding:calc(env(safe-area-inset-top,0px) + 16px) 12px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;transition:transform .25s}
+.brand{font:700 17px ui-monospace,Menlo,monospace;padding:4px 10px 14px;background:linear-gradient(90deg,var(--ac),var(--H));-webkit-background-clip:text;background-clip:text;color:transparent}
+#nl{display:flex;flex-direction:column;gap:3px}
+#nl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:10px;padding:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--H) 18%,transparent) var(--p,0%),transparent var(--p,0%))}
+#nl button b{font-weight:400;width:22px;text-align:center}
+#nl button span{flex:1;font-size:14px}
+#nl button em{font-style:normal;font-size:11px;color:var(--mu)}
+#nl button.on{outline:1px solid var(--ac);background-color:color-mix(in srgb,var(--ac) 16%,transparent)}
+#bk,.mb{display:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:50}
+@media(min-width:900px){.w{margin:0 0 0 270px;max-width:none;padding:22px 32px}}
+@media(max-width:899px){#nav{transform:translateX(-102%);box-shadow:0 0 40px rgba(0,0,0,.5);width:min(82vw,300px)}#nav.open{transform:none}
+#bk.open{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
+.mb{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.mb button{font-size:18px;padding:4px 12px}.mb b{flex:1;font-size:15px}.mb span{font-size:13px;color:var(--H);font-weight:600}
+.top{position:static}.q{flex-basis:100%}.w{max-width:none}h1{font-size:20px}
+.r{padding:9px 6px}.r input{width:21px;height:21px}.cf button{padding:5px 12px;font-size:13px}}
 h1{font-family:ui-monospace,Menlo,Consolas,monospace}
 #lv{margin:10px 0}#lv b{color:var(--H);font-family:ui-monospace,Menlo,monospace;font-size:18px}
 .hm{display:flex;flex-wrap:wrap;gap:3px;padding:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
 .hm b{width:9px;height:9px;border-radius:2px;background:var(--bd);cursor:pointer}
 .hm b.k{background:var(--ac)}.hm b.L{background:var(--L)}.hm b.M{background:var(--M)}.hm b.H{background:var(--H);box-shadow:0 0 5px var(--H)}
-</style></head><body><div class="w">
+</style></head><body><aside id="nav"><div class="brand">&lt;/&gt; Java Prep</div><nav id="nl"></nav></aside><div id="bk"></div><header class="mb"><button id="mn" aria-label="Menu">☰</button><b id="mt">Overview</b><span id="mp"></span></header><div class="w">
 <div class="hero"><h1>Java Backend Prep Tracker</h1><div class="mu">Tick topics, rate confidence, level up.</div><div id="lv"></div><div id="hm" class="hm"></div><div class="mu" style="margin-top:6px">Each square is a topic: grey = pending, purple = done, red/amber/green = Low/Med/High. Click one to jump to it.</div></div>
 <div class="top">
 
@@ -117,7 +134,13 @@ D.forEach((s,i)=>{h+=`<details open data-s="${i}"><summary>${esc(s[0])}<span></s
 s[1].forEach((g,j)=>{h+=`<h4>${esc(g[0])}</h4>`;g[1].split("|").forEach((t,k)=>{const id=i+"-"+j+"-"+k;
 h+=`<div class="r" data-id="${id}"><label><input type="checkbox"><span>${esc(t)}</span></label><div class="cf"><button data-l="L">Low</button><button data-l="M">Med</button><button data-l="H">High</button></div></div>`})});
 h+="</div></details>"});
-app.innerHTML=h;hm.innerHTML=[...document.querySelectorAll(".r")].map(r=>'<b data-id="'+r.dataset.id+'"></b>').join("");hm.onclick=e=>{const b=e.target.closest("b");if(!b)return;const r=document.querySelector('.r[data-id="'+b.dataset.id+'"]');r.closest("details").open=true;r.scrollIntoView({block:"center"});r.style.outline="2px solid var(--ac)";setTimeout(()=>r.style.outline="",1500)};
+const IC=["☕","🌱","🧬","🗄️","⚡","🐳","📨","🧩","🔐","🛠️","🚀"];let cur=-1;const nm=s=>s.replace(/ \(\d+%\)/,"");
+nl.innerHTML='<button data-c="-1"><b>🏠</b><span>Overview</span></button>'+D.map((s,i)=>`<button data-c="${i}"><b>${IC[i]}</b><span>${esc(nm(s[0]))}</span><em></em></button>`).join("");
+function navUp(){nl.querySelectorAll("button").forEach(b=>{const c=+b.dataset.c;b.classList.toggle("on",c===cur);if(c>=0){const d=document.querySelector('details[data-s="'+c+'"]');b.querySelector("em").textContent=d.querySelector("summary span").textContent;b.style.setProperty("--p",d.style.getPropertyValue("--p")||"0%")}});mp.textContent=Math.round(parseFloat(pb.style.width)||0)+"%"}
+function go(c){cur=c;document.querySelectorAll("details").forEach(d=>{d.style.display=(q.value||+d.dataset.s===c)?"":"none";if(+d.dataset.s===c)d.open=true});document.querySelector(".hero").style.display=(c<0&&!q.value)?"":"none";mt.textContent=c<0?"Overview":nm(D[c][0]);nav.classList.remove("open");bk.classList.remove("open");navUp()}
+nl.onclick=e=>{const b=e.target.closest("button");if(b){go(+b.dataset.c);scrollTo(0,0)}};
+mn.onclick=()=>{nav.classList.add("open");bk.classList.add("open")};bk.onclick=()=>{nav.classList.remove("open");bk.classList.remove("open")};
+app.innerHTML=h;hm.innerHTML=[...document.querySelectorAll(".r")].map(r=>'<b data-id="'+r.dataset.id+'"></b>').join("");hm.onclick=e=>{const b=e.target.closest("b");if(!b)return;const r=document.querySelector('.r[data-id="'+b.dataset.id+'"]');go(+r.closest("details").dataset.s);r.scrollIntoView({block:"center"});r.style.outline="2px solid var(--ac)";setTimeout(()=>r.style.outline="",1500)};
 function paint(){let n=0,d=0,c={L:0,M:0,H:0};
 document.querySelectorAll(".r").forEach(r=>{const v=S[r.dataset.id]||[0,""];n++;if(v[0])d++;if(v[1])c[v[1]]++;
 r.querySelector("input").checked=!!v[0];r.querySelectorAll(".cf button").forEach(b=>b.classList.toggle("a",b.dataset.l===v[1]));
@@ -127,6 +150,7 @@ pb.style.width=(d/n*100)+"%";
 let xp=0,nx="";document.querySelectorAll(".r").forEach(r=>{const v=S[r.dataset.id]||[0,""];xp+=v[0]*10+(v[0]?({H:10,M:5})[v[1]]||0:0);if(!nx&&(!v[0]||v[1]==="L"))nx=r.querySelector("span").textContent;hm.querySelector('[data-id="'+r.dataset.id+'"]').className=v[1]||(v[0]?"k":"")});
 const fr=xp/(n*20),T=["Rookie","Coder","Builder","Engineer","Senior-ready","Interview ready"],li=[.1,.25,.45,.65,.85].filter(x=>fr>=x).length;
 lv.innerHTML=`<b>LVL ${li+1} · ${T[li]}</b> <span class="mu">${xp} / ${n*20} XP (done = 10, +5 Med, +10 High)</span><div class="mu">Next quest: ${nx||"all clear!"}</div>`;
+navUp();
 st.innerHTML=`<b>${d}/${n} done (${Math.round(d/n*100)}%)</b><span style="color:var(--L)">Low: ${c.L}</span><span style="color:var(--M)">Medium: ${c.M}</span><span style="color:var(--H)">High: ${c.H}</span>`}
 app.addEventListener("change",e=>{const r=e.target.closest(".r");if(!r)return;const v=S[r.dataset.id]||[0,""];
 v[0]=e.target.checked?1:0;S[r.dataset.id]=v;sv();paint()});
@@ -134,6 +158,6 @@ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{document.querySe
 let op=true;ex.onclick=()=>{op=!op;document.querySelectorAll("details").forEach(d=>d.open=op)};
 let rr=0;rs.onclick=()=>{if(!rr){rr=1;rs.textContent="Click again to confirm";setTimeout(()=>{rr=0;rs.textContent="Reset"},3000)}else{S={};sv();paint();rr=0;rs.textContent="Reset"}};
 app.addEventListener("click",e=>{const b=e.target.closest(".cf button");if(!b)return;const r=b.closest(".r"),v=S[r.dataset.id]||[0,""];v[1]=v[1]===b.dataset.l?"":b.dataset.l;S[r.dataset.id]=v;sv();paint()});
-q.oninput=()=>{const t=q.value.toLowerCase();document.querySelectorAll(".r").forEach(r=>r.style.display=r.querySelector("span").textContent.toLowerCase().includes(t)?"":"none")};
-paint();
+q.oninput=()=>{go(cur);const t=q.value.toLowerCase();document.querySelectorAll(".r").forEach(r=>r.style.display=r.querySelector("span").textContent.toLowerCase().includes(t)?"":"none")};
+paint();go(-1);
 </script></body></html>
