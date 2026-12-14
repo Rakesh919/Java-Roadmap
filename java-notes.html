@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="75 Java interview questions and answers for backend developers with 2.5 years of experience.">
+  <title>Java Notes · Java Backend Prep</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="shared.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html">&lt;/&gt; Java Prep</a>
+      <nav class="site-links" aria-label="Main navigation">
+        <a href="index.html">Tracker</a>
+        <a href="sql.html">SQL</a>
+        <a href="java-notes.html" aria-current="page">Notes</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">◐ Theme</button>
+    </div>
+  </header>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">JAVA INTERVIEW PREP · 2.5 YEARS EXPERIENCE</p>
+      <h1>Java Notes</h1>
+      <p class="muted">75 concise questions across core Java, modern features, concurrency, the JVM and design patterns.</p>
+      <div class="notes-progress" aria-live="polite">
+        <div class="stats"><b id="progress-count">0 / 75 revised</b><span id="progress-percent">0%</span></div>
+        <div class="progress-track"><i id="progress-fill"></i></div>
+      </div>
+    </header>
+
+    <section class="sticky-tools notes-tools" aria-label="Search and filter Java questions">
+      <div class="notes-controls">
+        <input id="search" type="search" placeholder="Search Java questions…" aria-label="Search Java questions">
+        <select id="level" aria-label="Filter by difficulty">
+          <option value="all">All levels</option>
+          <option value="Basic">Basic</option>
+          <option value="Mid">Mid</option>
+          <option value="Adv">Adv</option>
+        </select>
+      </div>
+      <nav id="topics" class="topic-nav notes-topics" aria-label="Filter by topic"></nav>
+    </section>
+
+    <section id="questions" class="notes-list" aria-label="Java interview questions"></section>
+    <p id="empty" class="empty">No questions match those filters.</p>
+    <footer>Revised ticks are saved in this browser. Spring, JPA and SQL are covered in the tracker and SQL practice page.</footer>
+  </main>
+  <script>
+    const topics = [
+      { name: "OOP", questions: [
+        ["Explain encapsulation.", "Encapsulation bundles state and behavior and controls access to the state. Keep fields private and expose operations that preserve the object's invariants.", "Basic"],
+        ["What is abstraction?", "Abstraction exposes the essential operations of a type while hiding implementation details. Java commonly expresses it with interfaces and abstract classes.", "Basic"],
+        ["What is inheritance, and when should you avoid it?", "Inheritance lets a subtype reuse and specialize a superclass. Avoid it when the relationship is not truly IS-A or when composition gives a simpler, less-coupled design.", "Basic"],
+        ["What is polymorphism?", "Polymorphism lets code use a common supertype while the runtime dispatches an overridden instance method to the actual object's implementation.", "Basic"],
+        ["Interface versus abstract class?", "An interface defines a contract and can be implemented alongside other interfaces. An abstract class can hold instance state and shared implementation, but a class can extend only one class.", "Basic"],
+        ["Overloading versus overriding?", "Overloading uses the same method name with different parameter lists and is resolved at compile time. Overriding replaces an inherited instance method implementation and uses runtime dispatch.", "Basic"],
+        ["What is the difference between composition and inheritance?", "Composition builds behavior by holding collaborators; inheritance specializes a base type. Composition usually reduces coupling and keeps behavior easier to replace.", "Mid"],
+        ["What do the SOLID principles encourage?", "SOLID encourages one reason to change per type, extension without modification, substitutable subtypes, focused interfaces and dependency on abstractions. Apply them pragmatically rather than creating needless layers.", "Mid"]
+      ]},
+      { name: "Core Java", questions: [
+        ["JDK, JRE and JVM: how do they differ?", "The JVM executes bytecode. The JRE is the runtime components needed to run Java applications; the JDK adds development tools such as the compiler and debugger.", "Basic"],
+        ["Is Java pass-by-value or pass-by-reference?", "Java is always pass-by-value. For an object, the copied value is a reference, so a method can mutate the referenced object but cannot replace the caller's reference.", "Basic"],
+        ["What is the difference between stack and heap memory?", "Each thread has a stack for frames, local variables and call state. Objects are generally allocated on the heap, which is shared and managed by garbage collection.", "Basic"],
+        ["What do final, finally and finalize mean?", "final restricts reassignment, overriding or subclassing depending on use. finally is a cleanup block; finalize was deprecated and should not be used for resource management.", "Basic"],
+        ["Why must equals and hashCode be consistent?", "Equal objects must have equal hash codes so hash-based collections can find them. Unequal objects may share a hash code; equality should also remain consistent while relevant state is unchanged.", "Mid"],
+        ["What is an immutable class, and how do you make one?", "An immutable object's observable state cannot change after construction. Use private final fields, validate and defensively copy mutable inputs/outputs, and avoid mutators.", "Mid"],
+        ["What is the difference between == and equals()?", "For primitives, == compares values. For references it tests identity; equals() tests logical equality when the class provides an appropriate override.", "Basic"],
+        ["What are generics and type erasure?", "Generics provide compile-time type safety and reduce casts. Java mostly implements them through type erasure, so parameterized types do not have distinct runtime classes.", "Mid"],
+        ["What is a shallow copy versus a deep copy?", "A shallow copy duplicates the outer object but shares referenced objects. A deep copy also duplicates the mutable objects reachable from it, according to the type's ownership rules.", "Mid"]
+      ]},
+      { name: "Strings", questions: [
+        ["Why is String immutable?", "Immutability makes strings safe to share, supports string pooling and stable hash codes, and avoids synchronization when strings are used across threads.", "Basic"],
+        ["What is the string pool?", "The string pool stores canonical string instances, allowing identical string literals to share an object. String.intern() requests the canonical pooled instance.", "Basic"],
+        ["StringBuilder versus StringBuffer?", "Both are mutable string builders. StringBuilder is not synchronized and is generally preferred for thread-confined work; StringBuffer synchronizes its operations.", "Basic"],
+        ["Why can changing a String appear to create a new object?", "String operations that change characters return a new String because the original is immutable. Repeated concatenation in a loop can create unnecessary intermediate objects.", "Basic"],
+        ["How should you compare strings?", "Use equals() for case-sensitive value equality and equalsIgnoreCase() when case-insensitive equality is appropriate. Avoid == unless object identity is specifically intended.", "Basic"],
+        ["When is StringJoiner useful?", "StringJoiner builds a delimited sequence and can also add a prefix and suffix. String.join() is convenient for a simple delimiter and iterable or varargs input.", "Mid"]
+      ]},
+      { name: "Collections", questions: [
+        ["List, Set and Map: what are the main differences?", "List is ordered and allows duplicates; Set models unique elements; Map associates unique keys with values. Map is part of the collections framework but does not extend Collection.", "Basic"],
+        ["ArrayList versus LinkedList?", "ArrayList offers fast indexed access and usually performs well for iteration. LinkedList has costly indexed access; its insertion/removal advantage is limited when locating the position is also required.", "Basic"],
+        ["How does HashMap work at a high level?", "HashMap hashes a key to select a bucket, then uses equality to find the matching key. Collisions share buckets; resizing occurs as the map grows past its capacity threshold.", "Mid"],
+        ["What happens when two keys have the same hash code?", "They land in the same bucket, where HashMap checks equality to distinguish keys. Correct equals() and hashCode() implementations are necessary for expected behavior.", "Mid"],
+        ["HashMap versus ConcurrentHashMap?", "HashMap is not thread-safe for concurrent structural updates. ConcurrentHashMap supports concurrent access and updates with internal coordination, and it does not allow null keys or values.", "Mid"],
+        ["HashSet versus TreeSet?", "HashSet uses hashing and does not guarantee sorted iteration. TreeSet maintains sorted order using natural ordering or a Comparator, typically with logarithmic basic operations.", "Basic"],
+        ["Comparable versus Comparator?", "Comparable defines a type's natural ordering through compareTo(). Comparator defines an external or alternative ordering and can be composed for multi-field sorting.", "Basic"],
+        ["What is a fail-fast iterator?", "A fail-fast iterator may throw ConcurrentModificationException when it detects structural modification outside that iterator. It is a bug-detection behavior, not a concurrency guarantee.", "Mid"],
+        ["When would you use a Queue or Deque?", "Queue represents elements waiting for processing, often FIFO. Deque supports insertion and removal at both ends and can serve as a queue or stack.", "Basic"]
+      ]},
+      { name: "Exceptions", questions: [
+        ["Checked versus unchecked exceptions?", "Checked exceptions must be caught or declared by the compiler. RuntimeException and its subclasses are unchecked; use them for programming errors or failures callers cannot reasonably be required to handle.", "Basic"],
+        ["throw versus throws?", "throw raises a particular throwable instance. throws declares exception types that a method may propagate to its caller.", "Basic"],
+        ["Why use try-with-resources?", "It automatically closes resources that implement AutoCloseable, including when an exception occurs. Resources close in reverse declaration order, and close failures are handled as suppressed exceptions.", "Mid"],
+        ["How do you design a useful custom exception?", "Choose checked or unchecked based on whether callers can recover, give the exception a meaningful name, preserve the cause, and include relevant context without exposing secrets.", "Mid"],
+        ["What is the purpose of finally?", "finally runs as control leaves a try statement in normal and most exceptional flows, making it useful for cleanup. Prefer try-with-resources for closeable resources.", "Basic"]
+      ]},
+      { name: "Java 8", questions: [
+        ["What is a functional interface?", "A functional interface has exactly one abstract method and can be targeted by a lambda or method reference. It may also contain default and static methods.", "Basic"],
+        ["What is a lambda expression?", "A lambda is a concise implementation of a functional interface. It can capture local variables only when they are final or effectively final.", "Basic"],
+        ["Predicate, Function, Consumer and Supplier?", "Predicate tests a value and returns boolean; Function transforms a value; Consumer accepts a value without returning one; Supplier provides a value without input.", "Basic"],
+        ["What is a method reference?", "A method reference is shorthand for a lambda that calls an existing method, such as String::trim. The compiler resolves it against the target functional interface.", "Basic"],
+        ["Intermediate versus terminal Stream operations?", "Intermediate operations such as filter and map are lazy and return another stream. A terminal operation such as collect, count or forEach triggers evaluation and consumes the stream.", "Mid"],
+        ["map versus flatMap?", "map transforms each element into one result. flatMap transforms each element into a stream-like result and flattens those results into one stream.", "Mid"],
+        ["What is Optional for?", "Optional represents a value that may be absent, primarily as a return type. It encourages explicit handling, but is generally not intended for every field, parameter or collection element.", "Mid"],
+        ["orElse versus orElseGet?", "orElse evaluates its fallback argument eagerly, even when a value exists. orElseGet invokes a Supplier only when the Optional is empty.", "Mid"]
+      ]},
+      { name: "Java 9–17", questions: [
+        ["What problem do Java modules address?", "The module system groups packages into named modules with explicit dependencies and exported packages. It improves encapsulation and makes application/runtime dependencies more explicit.", "Mid"],
+        ["What is var, and what are its limits?", "var asks the compiler to infer a local variable's static type from its initializer. It is not dynamic typing and cannot be used for fields, method parameters or declarations without an initializer.", "Basic"],
+        ["What are records?", "A record is a concise class for transparent data carriers. The compiler generates component accessors, equals, hashCode and toString; the record is shallowly immutable, not automatically deeply immutable.", "Mid"],
+        ["What are sealed classes?", "A sealed class or interface restricts which types may directly extend or implement it, using permits or declarations in the same compilation unit. Subtypes declare whether they are final, sealed or non-sealed.", "Mid"],
+        ["What did switch expressions add?", "Switch expressions return a value and support arrow labels that avoid fall-through. A yield statement returns a value from a multi-statement case block.", "Mid"]
+      ]},
+      { name: "Java 21+", questions: [
+        ["What are virtual threads?", "Virtual threads are lightweight threads managed by the Java runtime. They can make high-concurrency, blocking I/O applications easier to scale; they do not make CPU-bound work faster.", "Mid"],
+        ["What are record patterns?", "Record patterns destructure a record into its components in pattern matching, including nested patterns. They can make instanceof and switch code more direct.", "Adv"],
+        ["What are sequenced collections?", "SequencedCollection, SequencedSet and SequencedMap provide consistent APIs for encounter-ordered collections, including first/last access and reversed views.", "Mid"],
+        ["How do modern switch patterns help?", "Pattern matching in switch lets cases match types and destructure supported values, with guards for additional conditions. Exhaustiveness checks can make handling a closed set of cases safer.", "Adv"]
+      ]},
+      { name: "Concurrency", questions: [
+        ["Process versus thread?", "A process has its own address space and operating-system resources. Threads execute within a process and share its memory, while each has its own execution stack.", "Basic"],
+        ["Runnable versus Callable?", "Runnable represents work with no result and cannot declare a checked exception. Callable returns a value and may throw an exception; ExecutorService can run either.", "Basic"],
+        ["What does synchronized guarantee?", "Synchronized provides mutual exclusion for a monitor and establishes visibility through happens-before relationships around lock/unlock. Keep critical sections small and avoid inconsistent lock ordering.", "Mid"],
+        ["What does volatile guarantee?", "A volatile read sees a recent write to that variable, with visibility and ordering guarantees. It does not make compound operations such as increment atomic.", "Mid"],
+        ["What is a race condition?", "A race condition occurs when a result depends on the timing of unsafely coordinated concurrent operations. Protect shared mutable state with synchronization, atomics, confinement or immutable data.", "Basic"],
+        ["How can deadlocks be prevented?", "Deadlock requires a cycle of threads waiting on locks. Use a consistent lock order, avoid nested locks where possible, and consider time-bounded lock acquisition for recoverable workflows.", "Mid"],
+        ["ExecutorService versus creating threads manually?", "ExecutorService separates task submission from thread lifecycle, supports pooling and provides Future-based results. Shut it down deliberately, or use structured lifecycle management where available.", "Mid"],
+        ["Future versus CompletableFuture?", "Future represents a result that may become available and commonly requires blocking to retrieve it. CompletableFuture supports composition, callbacks and explicit completion of asynchronous stages.", "Mid"]
+      ]},
+      { name: "JVM", questions: [
+        ["What are the main stages of class loading?", "Class loading locates and defines bytecode; linking verifies, prepares and resolves references; initialization runs class initialization code. Class loaders use delegation to avoid duplicating core classes.", "Adv"],
+        ["What is garbage collection?", "Garbage collection reclaims heap memory for objects that are no longer reachable from GC roots. It automates memory reclamation but does not close external resources such as files or sockets.", "Basic"],
+        ["What is the JIT compiler?", "The just-in-time compiler compiles frequently executed bytecode into optimized machine code at runtime. The JVM can use runtime profiling to guide optimization.", "Mid"],
+        ["StackOverflowError versus OutOfMemoryError?", "StackOverflowError commonly results from excessive call-stack depth, such as unbounded recursion. OutOfMemoryError indicates the JVM could not satisfy an allocation or another memory need.", "Basic"],
+        ["What is a memory leak in a garbage-collected language?", "A leak occurs when code unintentionally retains references to objects that are no longer useful, preventing collection. Common causes include unbounded caches, listener retention and static collections.", "Mid"],
+        ["What is a class loader?", "A class loader loads class definitions into the JVM. The delegation model typically asks a parent loader first, which helps ensure platform classes resolve consistently.", "Mid"],
+        ["How do heap and stack differ in a thread dump or memory discussion?", "The heap holds objects and is shared across threads. Each thread has its own stack of method frames and local execution state; stack exhaustion and heap exhaustion have different causes.", "Basic"]
+      ]},
+      { name: "Design patterns", questions: [
+        ["What is the Singleton pattern, and what are its risks?", "Singleton provides one shared instance behind a global access point. It can hide dependencies and complicate tests; dependency injection or an enum singleton may be better depending on the need.", "Mid"],
+        ["What does the Factory pattern solve?", "A factory centralizes object creation and can select an implementation without exposing construction details to callers. It is useful when creation varies or requires coordination.", "Basic"],
+        ["When is Builder useful?", "Builder constructs an object through readable, incremental configuration, especially when there are many optional parameters. The built object can still be immutable.", "Basic"],
+        ["What is the Strategy pattern?", "Strategy encapsulates interchangeable algorithms behind a common interface. A caller can select or receive a strategy without embedding algorithm-specific branching throughout its code.", "Mid"],
+        ["What is the Observer pattern?", "Observer notifies interested subscribers when a subject's state or events change. Manage subscription lifecycle carefully to avoid stale listeners and unexpected coupling.", "Mid"],
+        ["How do you choose a design pattern?", "Start with the concrete change or coupling problem, then choose the smallest design that addresses it. Patterns are vocabulary and trade-offs, not goals to apply by name.", "Adv"]
+      ]}
+    ];
+
+    const storageKey = "javaNotesRevisedV1";
+    const questions = topics.flatMap((topic) =>
+      topic.questions.map(([question, answer, level]) => ({ topic: topic.name, question, answer, level }))
+    );
+    const topicsEl = document.getElementById("topics");
+    const listEl = document.getElementById("questions");
+    const searchEl = document.getElementById("search");
+    const levelEl = document.getElementById("level");
+    const emptyEl = document.getElementById("empty");
+    let revised = {};
+    let activeTopic = "All";
+    try {
+      revised = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (!revised || typeof revised !== "object" || Array.isArray(revised)) revised = {};
+    } catch (error) {
+      console.warn("Could not read saved Java notes progress.", error);
+    }
+
+    const topicButtons = [{ name: "All" }, ...topics].map((topic) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "topic-nav-button";
+      button.textContent = topic.name;
+      button.dataset.topic = topic.name;
+      button.setAttribute("aria-pressed", topic.name === activeTopic ? "true" : "false");
+      button.addEventListener("click", () => {
+        activeTopic = topic.name;
+        render();
+      });
+      topicsEl.appendChild(button);
+      return button;
+    });
+
+    const questionCards = questions.map((item, index) => {
+      const card = document.createElement("details");
+      card.className = "note";
+      card.dataset.index = String(index);
+      card.dataset.topic = item.topic;
+      card.dataset.level = item.level;
+      const summary = document.createElement("summary");
+      const question = document.createElement("span");
+      question.className = "note-question";
+      question.textContent = item.question;
+      const meta = document.createElement("span");
+      meta.className = "note-meta";
+      const levelBadge = document.createElement("span");
+      levelBadge.className = "level-badge";
+      levelBadge.textContent = item.level;
+      meta.appendChild(levelBadge);
+      summary.append(question, meta);
+      const answer = document.createElement("div");
+      answer.className = "note-answer";
+      const paragraph = document.createElement("p");
+      paragraph.textContent = item.answer;
+      const label = document.createElement("label");
+      label.className = "revised";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(revised[index]);
+      checkbox.setAttribute("aria-label", "Mark revised: " + item.question);
+      checkbox.addEventListener("click", (event) => event.stopPropagation());
+      checkbox.addEventListener("change", () => {
+        revised[index] = checkbox.checked;
+        card.classList.toggle("done", checkbox.checked);
+        saveProgress();
+        updateProgress();
+      });
+      label.append(checkbox, document.createTextNode("Revised"));
+      answer.append(paragraph, label);
+      card.append(summary, answer);
+      card.classList.toggle("done", checkbox.checked);
+      listEl.appendChild(card);
+      return { card, item, text: (item.question + " " + item.answer).toLowerCase() };
+    });
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(revised));
+      } catch (error) {
+        console.warn("Could not save Java notes progress.", error);
+      }
+    }
+
+    function updateProgress() {
+      const count = questions.reduce((total, _, index) => total + (revised[index] ? 1 : 0), 0);
+      const percent = questions.length ? Math.round(count / questions.length * 100) : 0;
+      document.getElementById("progress-count").textContent = count + " / " + questions.length + " revised";
+      document.getElementById("progress-percent").textContent = percent + "%";
+      document.getElementById("progress-fill").style.width = percent + "%";
+    }
+
+    function render() {
+      const term = searchEl.value.trim().toLowerCase();
+      const level = levelEl.value;
+      let visible = 0;
+      questionCards.forEach(({ card, item, text }) => {
+        const show = (activeTopic === "All" || item.topic === activeTopic) &&
+          (level === "all" || item.level === level) && (!term || text.includes(term));
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      topicButtons.forEach((button) => {
+        const active = button.dataset.topic === activeTopic;
+        button.classList.toggle("on", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      emptyEl.style.display = visible ? "none" : "block";
+      updateProgress();
+    }
+
+    searchEl.addEventListener("input", render);
+    levelEl.addEventListener("change", render);
+    render();
+    if (questions.length !== 75) console.error("Expected 75 Java notes questions, found " + questions.length + ".");
+  </script>
+</body>
+</html>
