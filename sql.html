@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Query Quest – SQL Practice</title>
+<meta name="claude:search" content="Query Quest: a game-style SQL interview practice page with a Notes tab of concept definitions (aggregate functions, GROUP BY, HAVING, WHERE, indexing, joins, ACID) and with about 60 questions on Employees, Managers and Projects tables. Dark terminal look with a typing prompt, level filters, XP progress bar and ranks, terminal-style highlighted answers, copy buttons, solved checkmarks and a random challenge button. Resembles a SQL cheat sheet or LeetCode-style trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--tx:#17181c;--mut:#6a6c75;--bd:#dcd8cc;--term:#14161d;--termtx:#d8e1f2;--sh:0 6px 24px rgba(40,40,70,.09);--grid:rgba(0,0,0,.045);--L:40%;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d13;--card:#141824;--tx:#eceff7;--mut:#8b90a3;--bd:#262b3b;--term:#06070b;--sh:0 8px 30px rgba(0,0,0,.45);--grid:rgba(255,255,255,.035);--L:62%}}
+:root[data-theme="dark"]{--bg:#0b0d13;--card:#141824;--tx:#eceff7;--mut:#8b90a3;--bd:#262b3b;--term:#06070b;--sh:0 8px 30px rgba(0,0,0,.45);--grid:rgba(255,255,255,.035);--L:62%}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 400px at 15% -5%,hsl(200 90% 55%/.18),transparent 60%),radial-gradient(700px 380px at 95% 5%,hsl(320 90% 60%/.14),transparent 60%),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/34px 34px,var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+main{max-width:900px;margin:0 auto;padding:18px 16px 70px}
+button{font:inherit;color:inherit;cursor:pointer}
+.hero{padding:14px 0 6px;position:relative}
+#theme{position:absolute;right:0;top:10px;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px}
+.eyebrow{letter-spacing:.18em;font-size:11px;color:var(--mut);margin:12px 0 0;font-weight:600}
+h1{font-size:clamp(44px,10vw,76px);line-height:1;margin:6px 0 12px;letter-spacing:-.04em;font-weight:900}
+h1 span{background:linear-gradient(90deg,hsl(200 95% 55%),hsl(320 90% 60%),hsl(30 95% 58%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.prompt{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--term);color:var(--termtx);border-radius:10px;padding:11px 14px;min-height:44px;box-shadow:var(--sh);overflow-x:auto;white-space:nowrap}
+.pr{color:#5eead4}.cur{display:inline-block;width:8px;height:15px;background:#5eead4;vertical-align:-2px;margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.xp{margin:16px 0 4px}.xpt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}.xpt b{color:var(--tx);font-size:15px}
+.xpb{height:12px;border-radius:99px;background:var(--bd);overflow:hidden}
+.xpb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,hsl(200 95% 55%),hsl(320 90% 60%),hsl(30 95% 58%));transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.schema{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:18px 0}
+.tb{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;box-shadow:var(--sh)}
+.tb h4{margin:0 0 7px;font:700 13px ui-monospace,Menlo,monospace}
+.tb span{display:inline-block;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--bd);border-radius:6px;padding:1px 7px;margin:0 4px 4px 0;color:var(--mut)}
+.tb span.k{color:hsl(45 90% 45%);border-color:hsl(45 90% 50%/.5)}.tb span.f{color:hsl(265 70% 60%);border-color:hsl(265 70% 60%/.5)}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:linear-gradient(var(--bg) 80%,transparent);padding:8px 0 12px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 13px;font-size:13px;display:flex;gap:7px;align-items:center;white-space:nowrap;transition:.15s}
+.chip i{width:9px;height:9px;border-radius:50%;background:hsl(var(--h) 85% var(--L))}
+.chip em{font-style:normal;color:var(--mut);font-size:12px}
+.chip.on{background:hsl(var(--h) 85% var(--L)/.16);border-color:hsl(var(--h) 85% var(--L))}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:9px 14px;font-size:14px;white-space:nowrap}
+.btn.hot{background:linear-gradient(90deg,hsl(200 95% 50%),hsl(300 85% 55%));color:#fff;border:0;font-weight:600}
+h2{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:30px 0 12px;color:hsl(var(--h) 85% var(--L))}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,hsl(var(--h) 85% var(--L)/.6),transparent)}
+.q{--a:hsl(var(--h) 85% var(--L));background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--a);border-radius:14px;margin-bottom:10px;box-shadow:var(--sh);transition:transform .15s,border-color .15s}
+.q:hover{transform:translateX(3px)}
+.q.flash{animation:fl 1.2s}@keyframes fl{0%,60%{box-shadow:0 0 0 3px var(--a),0 0 30px var(--a)}}
+.top{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.num{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:700 14px ui-monospace,Menlo,monospace;color:var(--a);background:hsl(var(--h) 85% var(--L)/.13)}
+.t{flex:1;min-width:0}.t h3{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+.tag{display:inline-block;margin-top:4px;font:11px ui-monospace,Menlo,monospace;color:var(--mut);border:1px dashed var(--bd);border-radius:6px;padding:1px 7px}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);background:none;color:transparent;font-size:15px;display:grid;place-items:center;transition:.2s}
+.q.done .chk{background:var(--a);border-color:var(--a);color:#fff;transform:rotate(360deg) scale(1.05)}
+.q.done .num{background:var(--a);color:#fff}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.q.open .ans{grid-template-rows:1fr}
+.in{overflow:hidden}
+.term{margin:0 12px 12px;background:var(--term);border-radius:10px;overflow:hidden}
+.tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid #ffffff14}
+.tbar b{width:10px;height:10px;border-radius:50%;background:#ff5f57}.tbar b:nth-child(2){background:#febc2e}.tbar b:nth-child(3){background:#28c840}
+.tbar em{flex:1;font:12px ui-monospace,Menlo,monospace;color:#8b93a8;margin-left:6px;font-style:normal}
+.cp{border:1px solid #ffffff22;background:#ffffff0d;color:#cfd8ea;border-radius:7px;font-size:12px;padding:2px 10px}
+pre{margin:0;padding:12px 14px;overflow-x:auto;color:var(--termtx);font:13px/1.65 ui-monospace,Menlo,Consolas,monospace}
+pre i{font-style:normal}.k{color:#ff79c6}.f{color:#8be9fd}.s{color:#f1fa8c}.n{color:#bd93f9}.c{color:#6b7694}
+.empty{display:none;text-align:center;color:var(--mut);padding:40px}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:34px}
+footer button{background:none;border:0;text-decoration:underline;color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;margin:16px 0 0;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:5px}
+.tab{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.tab.on{background:linear-gradient(90deg,hsl(200 95% 50%),hsl(300 85% 55%));color:#fff}
+.toc{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 0}
+.nt{--a:hsl(var(--h) 85% var(--L));background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--a);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--sh)}
+.nt h3{margin:0 0 6px;font-size:17px}.nt p{margin:0 0 8px}
+.nt ul{margin:0 0 10px;padding-left:20px}.nt li{margin:3px 0}
+.nt code.i,.nt li code{font:13px ui-monospace,Menlo,monospace;background:hsl(var(--h) 85% var(--L)/.14);padding:1px 6px;border-radius:5px}
+.nt .term{margin:6px 0 0}
+.tip{border-left:3px solid var(--a);background:hsl(var(--h) 85% var(--L)/.1);padding:7px 11px;border-radius:0 8px 8px 0;font-size:14px;margin:8px 0}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+.cmp th,.cmp td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left}.cmp th{color:var(--a)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.flow span{border:1px solid var(--a);border-radius:8px;padding:3px 10px;font:600 12px ui-monospace,Menlo,monospace}.flow em{color:var(--mut);font-style:normal}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<button id="theme">◐ Theme</button>
+<p class="eyebrow">SQL INTERVIEW PREP · 2.5 YEARS EXPERIENCE</p>
+<h1>Query<span>Quest</span></h1>
+<div class="prompt"><span class="pr">sql&gt;</span> <span id="typed"></span><span class="cur"></span></div>
+<div class="xp"><div class="xpt"><b id="rank">Intern</b><span id="xpn"></span></div><div class="xpb"><i id="xpf"></i></div></div>
+</header>
+<div class="tabs"><button class="tab on" data-v="p">📝 Practice</button><button class="tab" data-v="n">📚 Notes</button></div>
+<section class="schema">
+<div class="tb"><h4>Employees</h4><span class="k">EmpId</span><span>Name</span><span>Department</span><span>Salary</span><span>JoinDate</span><span class="f">ManagerId</span><span class="f">ProjectId</span></div>
+<div class="tb"><h4>Managers</h4><span class="k">ManagerId</span><span>ManagerName</span><span>Department</span><span>Salary</span><span>JoinDate</span></div>
+<div class="tb"><h4>Projects</h4><span class="k">ProjectId</span><span>ProjectName</span></div>
+</section>
+<nav class="tools"><div class="chips" id="chips"></div>
+<div class="row"><input id="s" type="search" placeholder="Search a question, concept or keyword…" aria-label="Search"><button class="btn hot" id="rnd">🎲 Surprise me</button></div></nav>
+<div id="list"></div>
+<div class="empty" id="empty">No questions match. Try another keyword.</div>
+<div id="notes" hidden></div>
+<footer>Tap a card to reveal the answer, then tick it off. Progress is saved in this browser. <button id="rst">Reset</button></footer>
+</main>
+<script>
+var E="SELECT * FROM Employees ";
+var D=[
+["Part 1 – Core concepts",[
+["Employees earning more than 50,000","WHERE",E+"WHERE Salary > 50000;"],
+["IT employees earning more than 50,000","WHERE + AND",E+"WHERE Department = 'IT' AND Salary > 50000;"],
+["Count employees department-wise","GROUP BY + COUNT","SELECT Department, COUNT(*) AS emp_count\nFROM Employees\nGROUP BY Department;"],
+["Departments having more than 3 employees","HAVING","SELECT Department, COUNT(*)\nFROM Employees\nGROUP BY Department\nHAVING COUNT(*) > 3;"],
+["Departments having more than 2 employees earning above 45,000","WHERE + GROUP BY + HAVING","SELECT Department, COUNT(*)\nFROM Employees\nWHERE Salary > 45000\nGROUP BY Department\nHAVING COUNT(*) > 2;"],
+["Total salary department-wise","SUM","SELECT Department, SUM(Salary) AS total_salary\nFROM Employees\nGROUP BY Department;"],
+["Departments with average salary above 50,000","AVG + HAVING","SELECT Department, AVG(Salary)\nFROM Employees\nGROUP BY Department\nHAVING AVG(Salary) > 50000;"],
+["Minimum and maximum salary department-wise","MIN + MAX","SELECT Department, MIN(Salary), MAX(Salary)\nFROM Employees\nGROUP BY Department;"],
+["Departments with more than 3 employees and average salary above 45,000","Multiple HAVING conditions","SELECT Department, COUNT(*), AVG(Salary)\nFROM Employees\nGROUP BY Department\nHAVING COUNT(*) > 3 AND AVG(Salary) > 45000;"],
+["Total salary department-wise in descending order","GROUP BY + ORDER BY","SELECT Department, SUM(Salary) AS total_salary\nFROM Employees\nGROUP BY Department\nORDER BY total_salary DESC;"],
+["Total salary of departments after filtering employees earning above 40,000","WHERE + GROUP BY + HAVING + ORDER BY","SELECT Department, SUM(Salary) AS total_salary\nFROM Employees\nWHERE Salary > 40000\nGROUP BY Department\nHAVING SUM(Salary) > 100000  -- adjust threshold\nORDER BY total_salary DESC;"]
+]],
+["Level 1 – WHERE, AND, OR, IN, BETWEEN, LIKE",[
+["Employees whose salary is between 40,000 and 60,000","BETWEEN",E+"WHERE Salary BETWEEN 40000 AND 60000;"],
+["Employees working in IT, HR and Finance","IN",E+"WHERE Department IN ('IT','HR','Finance');"],
+["Employees whose department is not IT","<>",E+"WHERE Department <> 'IT';"],
+["Employees whose name starts with 'A'","LIKE",E+"WHERE Name LIKE 'A%';"],
+["Salary greater than 50,000 OR department is HR","OR",E+"WHERE Salary > 50000 OR Department = 'HR';"],
+["Employees who joined after 1 January 2024","Date filter",E+"WHERE JoinDate > '2024-01-01';"],
+["Employees whose salary is not equal to 50,000","<>",E+"WHERE Salary <> 50000;"],
+["Employees whose ManagerId is NULL","IS NULL",E+"WHERE ManagerId IS NULL;"],
+["Employees whose ProjectId is NULL","IS NULL",E+"WHERE ProjectId IS NULL;"],
+["Employees whose name contains the letter 'a'","LIKE",E+"WHERE Name ILIKE '%a%';  -- ILIKE = case-insensitive (PostgreSQL)"]
+]],
+["Level 2 – Aggregates, GROUP BY and HAVING",[
+["Total number of employees in each department","COUNT","SELECT Department, COUNT(*) FROM Employees GROUP BY Department;"],
+["Average salary in each department","AVG","SELECT Department, AVG(Salary) FROM Employees GROUP BY Department;"],
+["Highest salary in each department","MAX","SELECT Department, MAX(Salary) FROM Employees GROUP BY Department;"],
+["Lowest salary in each department","MIN","SELECT Department, MIN(Salary) FROM Employees GROUP BY Department;"],
+["Departments having total salary greater than 200,000","SUM + HAVING","SELECT Department, SUM(Salary)\nFROM Employees\nGROUP BY Department\nHAVING SUM(Salary) > 200000;"],
+["Departments having average salary between 40,000 and 60,000","AVG + HAVING + BETWEEN","SELECT Department, AVG(Salary)\nFROM Employees\nGROUP BY Department\nHAVING AVG(Salary) BETWEEN 40000 AND 60000;"],
+["Departments with more than 3 employees and maximum salary above 60,000","HAVING with AND","SELECT Department\nFROM Employees\nGROUP BY Department\nHAVING COUNT(*) > 3 AND MAX(Salary) > 60000;"],
+["Department with the highest number of employees","GROUP BY + ORDER BY + LIMIT","SELECT Department, COUNT(*) AS cnt\nFROM Employees\nGROUP BY Department\nORDER BY cnt DESC\nLIMIT 1;"],
+["Department with the lowest average salary","AVG + ORDER BY + LIMIT","SELECT Department, AVG(Salary) AS avg_sal\nFROM Employees\nGROUP BY Department\nORDER BY avg_sal ASC\nLIMIT 1;"],
+["Departments where all employees have salary greater than 40,000","HAVING MIN","SELECT Department\nFROM Employees\nGROUP BY Department\nHAVING MIN(Salary) > 40000;"]
+]],
+["Level 3 – ORDER BY, DISTINCT and CASE WHEN",[
+["Employees in descending order of salary","ORDER BY",E+"ORDER BY Salary DESC;"],
+["All unique department names","DISTINCT","SELECT DISTINCT Department FROM Employees;"],
+["Top 5 highest-paid employees","LIMIT",E+"ORDER BY Salary DESC\nLIMIT 5;"],
+["Salary category: above 70,000 = High, 40,000–70,000 = Medium, below 40,000 = Low","CASE WHEN","SELECT Name, Salary,\n  CASE\n    WHEN Salary > 70000 THEN 'High'\n    WHEN Salary BETWEEN 40000 AND 70000 THEN 'Medium'\n    ELSE 'Low'\n  END AS salary_category\nFROM Employees;"],
+["Count employees based on salary categories","CASE + GROUP BY","SELECT\n  CASE\n    WHEN Salary > 70000 THEN 'High'\n    WHEN Salary BETWEEN 40000 AND 70000 THEN 'Medium'\n    ELSE 'Low'\n  END AS category,\n  COUNT(*) AS emp_count\nFROM Employees\nGROUP BY 1;"],
+["Second-highest distinct salary","DISTINCT + OFFSET","SELECT DISTINCT Salary\nFROM Employees\nORDER BY Salary DESC\nLIMIT 1 OFFSET 1;"],
+["Employees earning the same salary","Self join / GROUP BY","SELECT * FROM Employees\nWHERE Salary IN (\n  SELECT Salary FROM Employees\n  GROUP BY Salary\n  HAVING COUNT(*) > 1\n)\nORDER BY Salary;"],
+["Employees ordered by department, then salary descending","Multi-column ORDER BY",E+"ORDER BY Department ASC, Salary DESC;"]
+]],
+["Level 4 – JOINS (important for 2.5 years experience)",[
+["Employee name with manager name","INNER JOIN","SELECT e.Name, m.ManagerName\nFROM Employees e\nJOIN Managers m ON e.ManagerId = m.ManagerId;"],
+["Employee name with project name","INNER JOIN","SELECT e.Name, p.ProjectName\nFROM Employees e\nJOIN Projects p ON e.ProjectId = p.ProjectId;"],
+["Employee name, manager name and project name","Multiple JOINs","SELECT e.Name, m.ManagerName, p.ProjectName\nFROM Employees e\nLEFT JOIN Managers m ON e.ManagerId = m.ManagerId\nLEFT JOIN Projects p ON e.ProjectId = p.ProjectId;"],
+["Employees not assigned to any project","LEFT JOIN + IS NULL","SELECT e.*\nFROM Employees e\nLEFT JOIN Projects p ON e.ProjectId = p.ProjectId\nWHERE p.ProjectId IS NULL;"],
+["Managers who have no employees","LEFT JOIN + IS NULL","SELECT m.*\nFROM Managers m\nLEFT JOIN Employees e ON e.ManagerId = m.ManagerId\nWHERE e.EmpId IS NULL;"],
+["Projects that have no employees assigned","LEFT JOIN + IS NULL","SELECT p.*\nFROM Projects p\nLEFT JOIN Employees e ON e.ProjectId = p.ProjectId\nWHERE e.EmpId IS NULL;"],
+["Employees working under a manager from a different department","JOIN with condition","SELECT e.Name, e.Department, m.ManagerName, m.Department AS mgr_dept\nFROM Employees e\nJOIN Managers m ON e.ManagerId = m.ManagerId\nWHERE e.Department <> m.Department;"],
+["Number of employees working under each manager","JOIN + GROUP BY","SELECT m.ManagerName, COUNT(e.EmpId) AS emp_count\nFROM Managers m\nLEFT JOIN Employees e ON e.ManagerId = m.ManagerId\nGROUP BY m.ManagerName;"],
+["Total salary of employees under each manager","JOIN + SUM","SELECT m.ManagerName, SUM(e.Salary) AS total_salary\nFROM Managers m\nJOIN Employees e ON e.ManagerId = m.ManagerId\nGROUP BY m.ManagerName;"],
+["Number of employees working on each project","JOIN + COUNT","SELECT p.ProjectName, COUNT(e.EmpId) AS emp_count\nFROM Projects p\nLEFT JOIN Employees e ON e.ProjectId = p.ProjectId\nGROUP BY p.ProjectName;"]
+]],
+["Level 5 – Subqueries and advanced SQL",[
+["Employees earning more than the average salary","Subquery",E+"WHERE Salary > (SELECT AVG(Salary) FROM Employees);"],
+["Employees earning more than their department's average","Correlated subquery","SELECT * FROM Employees e\nWHERE Salary > (\n  SELECT AVG(Salary) FROM Employees\n  WHERE Department = e.Department\n);"],
+["Second-highest salary","Subquery / OFFSET","SELECT MAX(Salary) FROM Employees\nWHERE Salary < (SELECT MAX(Salary) FROM Employees);"],
+["Third-highest salary","DENSE_RANK","SELECT DISTINCT Salary FROM (\n  SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) AS rnk\n  FROM Employees\n) t\nWHERE rnk = 3;"],
+["Highest-paid employee in each department","Subquery with tuple IN",E+"WHERE (Department, Salary) IN (\n  SELECT Department, MAX(Salary)\n  FROM Employees GROUP BY Department\n);"],
+["Employees who earn more than their managers","Self/JOIN comparison","SELECT e.Name, e.Salary, m.ManagerName, m.Salary AS mgr_salary\nFROM Employees e\nJOIN Managers m ON e.ManagerId = m.ManagerId\nWHERE e.Salary > m.Salary;"],
+["Departments where average salary is greater than the company-wide average","HAVING + subquery","SELECT Department, AVG(Salary)\nFROM Employees\nGROUP BY Department\nHAVING AVG(Salary) > (SELECT AVG(Salary) FROM Employees);"],
+["Employees who joined before their managers","JOIN + date compare","SELECT e.Name, e.JoinDate, m.ManagerName, m.JoinDate AS mgr_join\nFROM Employees e\nJOIN Managers m ON e.ManagerId = m.ManagerId\nWHERE e.JoinDate < m.JoinDate;"],
+["Project with the maximum number of employees","GROUP BY + ORDER BY + LIMIT","SELECT p.ProjectName, COUNT(*) AS cnt\nFROM Employees e\nJOIN Projects p ON e.ProjectId = p.ProjectId\nGROUP BY p.ProjectName\nORDER BY cnt DESC\nLIMIT 1;"],
+["Employees working on the same project as Rahul","Subquery",E+"WHERE ProjectId = (\n  SELECT ProjectId FROM Employees WHERE Name = 'Rahul'\n)\nAND Name <> 'Rahul';"]
+]]
+];
+var H=[200,150,45,320,265,15],S=["Core","Level 1","Level 2","Level 3","Level 4","Level 5"];
+var RK=["Intern","Junior Dev","Query Ninja","Data Wizard","DBA Legend"];
+var done={},cur=-1,$=function(i){return document.getElementById(i)};
+try{done=JSON.parse(localStorage.getItem('qq')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('qq',JSON.stringify(done))}catch(e){}}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hl(s){return esc(s).replace(/(--.*$)|('[^']*')|\b(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|IN|BETWEEN|LIKE|ILIKE|IS|NULL|GROUP BY|ORDER BY|HAVING|LIMIT|OFFSET|JOIN|LEFT JOIN|ON|AS|CASE|WHEN|THEN|ELSE|END|OVER|ASC|DESC)\b|\b(COUNT|SUM|AVG|MIN|MAX|DENSE_RANK)(?=\()|\b(\d+)\b/gm,function(m,c,st,k,f,nm){return c?'<i class="c">'+c+'</i>':st?'<i class="s">'+st+'</i>':k?'<i class="k">'+k+'</i>':f?'<i class="f">'+f+'</i>':'<i class="n">'+nm+'</i>'})}
+var list=$('list'),all=[],n=0,heads=[];
+D.forEach(function(sec,si){
+  var h=document.createElement('h2');h.style.setProperty('--h',H[si]);h.textContent=sec[0];list.appendChild(h);heads.push(h);
+  sec[1].forEach(function(q){
+    n++;var id='q'+n,d=document.createElement('article');d.className='q';d.id=id;d.style.setProperty('--h',H[si]);
+    d.innerHTML='<div class="top" role="button" tabindex="0"><span class="num">'+n+'</span><div class="t"><h3>'+esc(q[0])+'</h3><span class="tag">'+esc(q[1])+'</span></div><button class="chk" aria-label="Mark solved">✓</button></div><div class="ans"><div class="in"><div class="term"><div class="tbar"><b></b><b></b><b></b><em>query_'+n+'.sql</em><button class="cp">Copy</button></div><pre><code>'+hl(q[2])+'</code></pre></div></div></div>';
+    list.appendChild(d);all.push({el:d,id:id,si:si,sql:q[2],text:(q[0]+' '+q[1]+' '+q[2]).toLowerCase()});
+  });
+});
+var chips=$('chips');
+function chip(label,si,h){var b=document.createElement('button');b.className='chip';b.style.setProperty('--h',h);b.innerHTML='<i></i>'+label+' <em></em>';b.onclick=function(){cur=si;view()};b.si=si;chips.appendChild(b);return b}
+chip('All',-1,280);S.forEach(function(s,i){chip(s,i,H[i])});
+function view(){
+  var v=$('s').value.toLowerCase().trim(),vis=0,seen={};
+  all.forEach(function(o){var m=(cur<0||o.si===cur)&&(!v||o.text.indexOf(v)>-1);o.el.style.display=m?'':'none';if(m){vis++;seen[o.si]=1}});
+  heads.forEach(function(h,i){h.style.display=seen[i]?'':'none'});
+  $('empty').style.display=vis?'none':'block';
+  var tot={},dn={};all.forEach(function(o){tot[o.si]=(tot[o.si]||0)+1;if(done[o.id])dn[o.si]=(dn[o.si]||0)+1});
+  Array.prototype.forEach.call(chips.children,function(b){b.classList.toggle('on',b.si===cur);var t=b.si<0?all.length:tot[b.si],d=b.si<0?Object.keys(done).length:(dn[b.si]||0);b.querySelector('em').textContent=d+'/'+t});
+  var c=Object.keys(done).length,p=c/all.length;
+  $('xpf').style.width=(p*100)+'%';$('xpn').textContent=c+' / '+all.length+' solved';
+  $('rank').textContent='Rank: '+RK[p>=1?4:p>=.75?3:p>=.4?2:p>=.1?1:0];
+}
+list.addEventListener('click',function(e){
+  var card=e.target.closest('.q');if(!card)return;
+  if(e.target.closest('.cp')){var o=all.filter(function(x){return x.el===card})[0],b=e.target.closest('.cp');try{navigator.clipboard.writeText(o.sql)}catch(x){}b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},1200);return}
+  if(e.target.closest('.term'))return;
+  if(e.target.closest('.chk')){var on=card.classList.toggle('done');if(on)done[card.id]=1;else delete done[card.id];save();view();return}
+  card.classList.toggle('open');
+});
+list.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('top'))e.target.click()});
+all.forEach(function(o){if(done[o.id])o.el.classList.add('done')});
+$('s').oninput=view;
+$('rnd').onclick=function(){
+  var pool=all.filter(function(o){return !done[o.id]&&o.el.style.display!=='none'});if(!pool.length)return;
+  var o=pool[Math.floor(Math.random()*pool.length)];o.el.classList.add('open','flash');o.el.scrollIntoView({block:'center'});
+  setTimeout(function(){o.el.classList.remove('flash')},1300);
+};
+$('rst').onclick=function(){done={};save();all.forEach(function(o){o.el.classList.remove('done','open')});view()};
+$('theme').onclick=function(){var r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+var P=["SELECT * FROM skills WHERE level = 'ready';","SELECT dept, AVG(salary) FROM emp GROUP BY dept;","SELECT name FROM you WHERE confidence > 90;","SELECT COUNT(*) FROM interviews WHERE result = 'offer';"],pi=0,ci=0,del=false;
+(function tick(){var s=P[pi],t=$('typed');t.textContent=s.slice(0,ci);
+  if(!del&&ci<s.length){ci++;setTimeout(tick,55)}else if(!del){del=true;setTimeout(tick,1600)}else if(ci>0){ci--;setTimeout(tick,22)}else{del=false;pi=(pi+1)%P.length;setTimeout(tick,300)}})();
+var NG=["Foundations","Filtering, grouping & aggregates","Joins & subqueries","Performance & design"],NH=[200,150,320,265];
+var FL=function(a){return '<div class=flow>'+a.map(function(x){return '<span>'+x+'</span>'}).join('<em>→</em>')+'</div>'};
+var N=[
+[0,"SQL & its sub-languages","<b>SQL</b> (Structured Query Language) is the standard language for storing, querying and managing data in relational databases, where data lives in tables of rows and columns.",["<b>DDL</b> – CREATE, ALTER, DROP, TRUNCATE (table structure)","<b>DML</b> – INSERT, UPDATE, DELETE (data changes)","<b>DQL</b> – SELECT (reading data)","<b>DCL</b> – GRANT, REVOKE (permissions)","<b>TCL</b> – COMMIT, ROLLBACK, SAVEPOINT (transactions)"]],
+[0,"Keys & constraints","A <b>primary key</b> uniquely identifies each row (no NULLs, one per table). A <b>foreign key</b> points to another table's primary key and enforces referential integrity.",["Other constraints: <code>UNIQUE</code>, <code>NOT NULL</code>, <code>CHECK</code>, <code>DEFAULT</code>"],"","CREATE TABLE Employees (\n  EmpId INT PRIMARY KEY,\n  Name VARCHAR(50) NOT NULL,\n  Salary NUMERIC CHECK (Salary > 0),\n  ManagerId INT REFERENCES Managers(ManagerId)\n);"],
+[0,"NULL","<b>NULL</b> means unknown or missing. It is not zero and not an empty string, so comparisons with it never return true.",["Use <code>IS NULL</code> / <code>IS NOT NULL</code>, never <code>= NULL</code>","Aggregates ignore NULLs (except <code>COUNT(*)</code>)","<code>COALESCE(col, 0)</code> replaces NULL with a default"],"","SELECT Name, COALESCE(ManagerId, 0)\nFROM Employees\nWHERE ProjectId IS NULL;"],
+[0,"Order of execution","SQL runs in a different order from how you write it. That is why an aggregate can't be used in <code>WHERE</code>, and why a SELECT alias works in <code>ORDER BY</code> but not in <code>WHERE</code>.",[],FL(["FROM / JOIN","WHERE","GROUP BY","HAVING","SELECT","DISTINCT","ORDER BY","LIMIT"])],
+[1,"WHERE","Filters <b>individual rows</b> before any grouping happens. It cannot contain aggregate functions.",["Operators: <code>= &lt;&gt; &gt; &lt; AND OR NOT IN BETWEEN LIKE IS NULL</code>"],"","SELECT * FROM Employees\nWHERE Department = 'IT' AND Salary > 50000;"],
+[1,"Aggregate functions","Functions that take many rows and return <b>one value</b>: a count, total, average, minimum or maximum.",["<code>COUNT(*)</code> counts all rows; <code>COUNT(col)</code> counts non-NULL values; <code>COUNT(DISTINCT col)</code> counts unique values","<code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code> ignore NULLs","Without GROUP BY they summarise the whole table into one row"],"","SELECT COUNT(*), SUM(Salary), AVG(Salary),\n       MIN(Salary), MAX(Salary)\nFROM Employees;"],
+[1,"GROUP BY","Puts rows with the same value into <b>groups</b> so an aggregate runs once per group instead of once for the table.",["Rule: every column in SELECT that isn't inside an aggregate must appear in GROUP BY"],"","SELECT Department, COUNT(*) AS emp_count\nFROM Employees\nGROUP BY Department;"],
+[1,"HAVING","Filters <b>groups</b> after GROUP BY. This is where you put conditions on aggregates.",[],"","SELECT Department, AVG(Salary)\nFROM Employees\nGROUP BY Department\nHAVING AVG(Salary) > 50000;"],
+[1,"WHERE vs HAVING","<table class=cmp><tr><th></th><th>WHERE</th><th>HAVING</th></tr><tr><td>Runs</td><td>Before grouping</td><td>After grouping</td></tr><tr><td>Filters</td><td>Rows</td><td>Groups</td></tr><tr><td>Aggregates allowed</td><td>No</td><td>Yes</td></tr><tr><td>Needs GROUP BY</td><td>No</td><td>Normally yes</td></tr></table>",[],"","SELECT Department, COUNT(*)\nFROM Employees\nWHERE Salary > 45000        -- filter rows first\nGROUP BY Department\nHAVING COUNT(*) > 2;        -- then filter groups","Tip: filter with WHERE whenever you can. It shrinks the data before grouping, so the query is faster."],
+[1,"DISTINCT, ORDER BY, LIMIT","<code class=i>DISTINCT</code> removes duplicate rows. <code class=i>ORDER BY</code> sorts (ASC by default). <code class=i>LIMIT</code> / <code class=i>OFFSET</code> take the top N or skip rows (<code class=i>TOP</code> in SQL Server, <code class=i>FETCH FIRST</code> in Oracle).",[],"","SELECT DISTINCT Salary\nFROM Employees\nORDER BY Salary DESC\nLIMIT 1 OFFSET 1;   -- 2nd highest"],
+[1,"LIKE & CASE WHEN","<code class=i>LIKE</code> matches patterns: <code class=i>%</code> is any run of characters and <code class=i>_</code> is exactly one. <code class=i>CASE WHEN</code> is SQL's if / else.",[],"","SELECT Name,\n  CASE WHEN Salary > 70000 THEN 'High'\n       WHEN Salary >= 40000 THEN 'Medium'\n       ELSE 'Low' END AS band\nFROM Employees\nWHERE Name LIKE 'A%';"],
+[2,"JOINs","A join combines rows from two tables using a related column.",["<b>INNER</b> – only rows that match in both","<b>LEFT</b> – all left rows, plus matches (NULL where none)","<b>RIGHT</b> – the mirror of LEFT","<b>FULL</b> – all rows from both sides","<b>CROSS</b> – every combination (Cartesian product)","<b>SELF</b> – a table joined to itself, e.g. employee → manager"],"","-- employees with NO project\nSELECT e.Name\nFROM Employees e\nLEFT JOIN Projects p ON e.ProjectId = p.ProjectId\nWHERE p.ProjectId IS NULL;","Tip: LEFT JOIN … WHERE right.key IS NULL is the standard pattern for finding unmatched rows."],
+[2,"Subqueries","A query nested inside another query.",["<b>Scalar</b> – returns one value, e.g. <code>Salary &gt; (SELECT AVG(Salary) …)</code>","<b>Multi-row</b> – used with <code>IN</code> / <code>ANY</code>","<b>Correlated</b> – refers to the outer row, so it runs once per row"],"","SELECT * FROM Employees e\nWHERE Salary > (\n  SELECT AVG(Salary) FROM Employees\n  WHERE Department = e.Department\n);","Tip: on large tables EXISTS is often faster than IN."],
+[2,"UNION vs UNION ALL","Both stack the results of two SELECTs (same number and types of columns). <code class=i>UNION</code> removes duplicates, which is slower. <code class=i>UNION ALL</code> keeps everything.",[]],
+[2,"CTE & views","A <b>CTE</b> (<code class=i>WITH</code>) is a named temporary result that exists for one query. It makes complex SQL readable. A <b>view</b> is a saved query that behaves like a virtual table.",[],"","WITH dept_avg AS (\n  SELECT Department, AVG(Salary) AS avg_sal\n  FROM Employees GROUP BY Department\n)\nSELECT e.Name, e.Salary, d.avg_sal\nFROM Employees e\nJOIN dept_avg d USING (Department)\nWHERE e.Salary > d.avg_sal;"],
+[2,"Window functions","They calculate across related rows <b>without collapsing</b> them, unlike GROUP BY. <code class=i>ROW_NUMBER</code> is always unique, <code class=i>RANK</code> leaves gaps after ties, and <code class=i>DENSE_RANK</code> doesn't.",[],"","SELECT Name, Department, Salary,\n  DENSE_RANK() OVER (\n    PARTITION BY Department\n    ORDER BY Salary DESC) AS rnk\nFROM Employees;"],
+[3,"Indexing","An <b>index</b> is a separate data structure (usually a B-tree) that lets the database find rows without scanning the whole table, like the index at the back of a book.",["<b>Clustered</b> – the table rows themselves are stored in key order; only one per table","<b>Non-clustered</b> – a separate structure with pointers to rows; many allowed","<b>Composite</b> – an index on several columns; column order matters","<b>Speeds up</b> WHERE, JOIN, ORDER BY and GROUP BY","<b>Costs</b> extra storage and slower INSERT / UPDATE / DELETE","<b>Good candidates</b>: columns often filtered or joined, with many distinct values","<b>Often not used</b> when you wrap the column in a function (<code>UPPER(Name)</code>), use a leading wildcard (<code>LIKE '%a'</code>) or mismatch types"],"","CREATE INDEX idx_emp_dept ON Employees(Department);\nCREATE INDEX idx_emp_dept_sal ON Employees(Department, Salary);\n\nEXPLAIN ANALYZE\nSELECT * FROM Employees WHERE Department = 'IT';\n-- look for Index Scan instead of Seq Scan","Tip: in an interview, mention that indexes trade write speed and storage for read speed."],
+[3,"Normalization","Organising tables to reduce redundancy and update problems.",["<b>1NF</b> – every cell holds one atomic value","<b>2NF</b> – 1NF plus no partial dependency on part of a composite key","<b>3NF</b> – 2NF plus no transitive dependency (non-key columns depend only on the key)","<b>Denormalization</b> adds redundancy on purpose for faster reads"]],
+[3,"DELETE vs TRUNCATE vs DROP","<table class=cmp><tr><th></th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr><tr><td>Removes</td><td>Chosen rows</td><td>All rows</td><td>Whole table</td></tr><tr><td>WHERE</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Type</td><td>DML</td><td>DDL</td><td>DDL</td></tr><tr><td>Speed</td><td>Slower</td><td>Fast</td><td>Fast</td></tr></table>",[]],
+[3,"Transactions & ACID","A <b>transaction</b> groups statements into one all-or-nothing unit.",["<b>Atomicity</b> – all steps succeed or none do","<b>Consistency</b> – data stays valid against the rules","<b>Isolation</b> – concurrent transactions don't interfere","<b>Durability</b> – committed data survives a crash"],"","BEGIN;\nUPDATE Accounts SET Bal = Bal - 500 WHERE Id = 1;\nUPDATE Accounts SET Bal = Bal + 500 WHERE Id = 2;\nCOMMIT;   -- or ROLLBACK;"],
+[3,"Interview favourite: Nth highest salary","Three common patterns for the same question:",[],"","-- 1) OFFSET\nSELECT DISTINCT Salary FROM Employees\nORDER BY Salary DESC LIMIT 1 OFFSET 1;\n\n-- 2) Subquery\nSELECT MAX(Salary) FROM Employees\nWHERE Salary < (SELECT MAX(Salary) FROM Employees);\n\n-- 3) Window function (best for any N)\nSELECT DISTINCT Salary FROM (\n  SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) r\n  FROM Employees) t WHERE r = 2;"]
+];
+var nb=$('notes'),toc=document.createElement('div');toc.className='toc';nb.appendChild(toc);var nh=[];
+NG.forEach(function(g,i){var h=document.createElement('h2');h.style.setProperty('--h',NH[i]);h.textContent=g;nb.appendChild(h);nh.push(h);
+  var b=document.createElement('button');b.className='chip';b.style.setProperty('--h',NH[i]);b.innerHTML='<i></i>'+g;b.onclick=function(){h.scrollIntoView({block:'start'})};toc.appendChild(b)});
+N.forEach(function(x){
+  var c=document.createElement('article');c.className='nt';c.style.setProperty('--h',NH[x[0]]);
+  var s='<h3>'+x[1]+'</h3><p>'+x[2]+'</p>';
+  if(x[3]&&x[3].length)s+='<ul>'+x[3].map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul>';
+  if(x[4])s+=x[4];
+  if(x[5])s+='<div class=term><pre><code>'+hl(x[5])+'</code></pre></div>';
+  if(x[6])s+='<div class=tip>'+x[6]+'</div>';
+  c.innerHTML=s;
+  var h=nh[x[0]],nx=h.nextSibling;while(nx&&nx.className==='nt'&&nx!==null)nx=nx.nextSibling;nb.insertBefore(c,nx);
+});
+function tab(v){
+  var pn=v==='n';
+  $('notes').hidden=!pn;['list'].forEach(function(i){$(i).style.display=pn?'none':''});
+  document.querySelector('.tools').style.display=pn?'none':'';
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.v===v)});
+  if(pn)$('empty').style.display='none';else view();
+  try{history.replaceState(null,'',pn?'#notes':location.pathname+location.search)}catch(e){}
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.onclick=function(){tab(t.dataset.v);window.scrollTo(0,0)}});
+view();
+if(location.hash==='#notes')tab('n');
+</script>
+
+</body>
+</html>

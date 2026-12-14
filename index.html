@@ -139,10 +139,10 @@ s[1].forEach((g,j)=>{h+=`<h4>${esc(g[0])}</h4>`;g[1].split("|").forEach((t,k)=>{
 h+=`<div class="r" data-id="${id}"><label><input type="checkbox"><span>${esc(t)}</span></label><div class="cf"><button class="cy">Rate</button><button data-l="L">Low</button><button data-l="M">Med</button><button data-l="H">High</button></div></div>`})});
 h+="</div></details>"});
 const IC=["☕","🌱","🧬","🗄️","⚡","🐳","📨","🧩","🔐","🛠️","🚀"];let cur=-1;const nm=s=>s.replace(/ \(\d+%\)/,"");
-nl.innerHTML='<button data-c="-1"><b>🏠</b><span>Overview</span></button>'+D.map((s,i)=>`<button data-c="${i}"><b>${IC[i]}</b><span>${esc(nm(s[0]))}</span><em></em></button>`).join("");
+nl.innerHTML='<button data-c="-1"><b>🏠</b><span>Overview</span></button>'+D.map((s,i)=>`<button data-c="${i}"><b>${IC[i]}</b><span>${esc(nm(s[0]))}</span><em></em></button>`).join("")+'<button id="sqlLink"><b>🗄️</b><span>SQL Practice</span><em>NEW</em></button>';
 function navUp(){nl.querySelectorAll("button").forEach(b=>{const c=+b.dataset.c;b.classList.toggle("on",c===cur);if(c>=0){const d=document.querySelector('details[data-s="'+c+'"]');b.querySelector("em").textContent=d.querySelector("summary span").textContent;b.style.setProperty("--p",d.style.getPropertyValue("--p")||"0%")}});mp.textContent=Math.round(parseFloat(pb.style.width)||0)+"%"}
 function go(c){cur=c;document.querySelectorAll("details").forEach(d=>{d.style.display=(q.value||+d.dataset.s===c)?"":"none";if(+d.dataset.s===c)d.open=true});document.querySelector(".hero").style.display=(c<0&&!q.value)?"":"none";mt.textContent=c<0?"Overview":nm(D[c][0]);nav.classList.remove("open");bk.classList.remove("open");navUp()}
-nl.onclick=e=>{const b=e.target.closest("button");if(b){go(+b.dataset.c);scrollTo(0,0)}};
+nl.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="sqlLink"){window.location.href="sql.html";return}go(+b.dataset.c);scrollTo(0,0)};
 mn.onclick=()=>{nav.classList.add("open");bk.classList.add("open")};bk.onclick=()=>{nav.classList.remove("open");bk.classList.remove("open")};
 app.innerHTML=h;hm.innerHTML=[...document.querySelectorAll(".r")].map(r=>'<b data-id="'+r.dataset.id+'"></b>').join("");hm.onclick=e=>{const b=e.target.closest("b");if(!b)return;const r=document.querySelector('.r[data-id="'+b.dataset.id+'"]');go(+r.closest("details").dataset.s);r.scrollIntoView({block:"center"});r.style.outline="2px solid var(--ac)";setTimeout(()=>r.style.outline="",1500)};
 function paint(){let n=0,d=0,c={L:0,M:0,H:0};
