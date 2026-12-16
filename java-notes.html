@@ -1,127 +1,280 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Java Interview Notes</title>
-<style>
-:root{--bg:#0b0f1a;--card:#121829;--tx:#e8ecf8;--mu:#8590ac;--bd:#232c45;--ac:#8b5cf6;--B:#35e0a1;--M:#ffb84d;--A:#ff5d73;color-scheme:dark;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html{scroll-padding-top:150px}
-body{margin:0;background:radial-gradient(800px 400px at 10% -10%,#8b5cf633,transparent),radial-gradient(700px 400px at 100% 0,#35e0a122,transparent),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
-.in{max-width:820px;margin:0 auto}
-.nav{display:flex;gap:6px;align-items:center;margin-bottom:8px}
-.nav b{margin-right:auto;font:700 16px ui-monospace,Menlo,monospace;background:linear-gradient(90deg,var(--ac),var(--B));-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav a{color:var(--mu);text-decoration:none;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--bd)}
-.nav a.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--B));transition:width .3s}
-.pt{font-size:12px;color:var(--mu);margin:4px 0 8px}
-input{width:100%;font:inherit;font-size:15px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-bottom:8px}
-input:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chips button{flex:none;font:inherit;font-size:13px;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 13px;cursor:pointer;white-space:nowrap}
-.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.chips em{font-style:normal;opacity:.7;margin-left:3px}
-main{max-width:820px;margin:0 auto;padding:6px 14px 60px}
-h2{font-size:18px;margin:26px 0 10px}
-.q{--c:var(--B);background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:12px;margin-bottom:9px;overflow:hidden}
-.q.M{--c:var(--M)}.q.A{--c:var(--A)}
-summary{display:flex;align-items:center;gap:10px;padding:13px 12px;cursor:pointer;list-style:none;min-height:56px}
-summary::-webkit-details-marker{display:none}
-summary b{flex:1;font-weight:600;font-size:15px;line-height:1.4}
-.lv{flex:none;font-size:11px;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:1px 7px}
-.tk{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);background:none;color:transparent;font-size:16px;cursor:pointer;display:grid;place-items:center}
-.q.done .tk{background:var(--B);border-color:var(--B);color:#0b0f1a}
-.q.done summary b{color:var(--mu)}
-.a{padding:0 14px 14px;color:#c9d1e8;font-size:15px}
-code{font:13px ui-monospace,Menlo,Consolas,monospace;background:#8b5cf624;color:#d7c9ff;padding:1px 6px;border-radius:5px}
-pre{margin:10px 0 0;padding:12px;background:#06070b;border-radius:10px;overflow-x:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#d8e1f2}
-.none{text-align:center;color:var(--mu);padding:40px 0;display:none}
-footer{text-align:center;color:var(--mu);font-size:12px}
-footer button{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;cursor:pointer}
-@media(min-width:700px){summary b{font-size:16px}.a{font-size:16px}}
-</style></head><body>
-<header class="top"><div class="in">
-<div class="nav"><b>&lt;/&gt; Java Prep</b><a href="index.html">Tracker</a><a href="sql.html">SQL</a><a class="on" href="java-notes.html">Notes</a></div>
-<div class="bar"><i id="pb"></i></div><div class="pt" id="pt"></div>
-<input id="q" type="search" placeholder="Search questions or keywords..." aria-label="Search">
-<div class="chips" id="lvs"><button class="on" data-l="">All levels</button><button data-l="B">Basic</button><button data-l="M">Mid</button><button data-l="A">Advanced</button></div>
-<div class="chips" id="cs" style="margin-top:6px"></div>
-</div></header>
-<main><div id="list"></div><div class="none" id="none">No questions match. Try another keyword.</div>
-<footer>Tap a question to read the answer, then tick it when revised. Saved in this browser. <button id="rs">Reset</button></footer></main>
-<script>
-const D=[
-["OOP","B","What are the four pillars of OOP?","Encapsulation: hide state behind methods. Inheritance: reuse via `extends`. Polymorphism: one interface, many behaviours. Abstraction: expose what, hide how."],
-["OOP","B","Interface vs abstract class?","Interface = contract, multiple implementation, default/static methods, only constants. Abstract class = shared state, constructors and partial code, single inheritance. Interface for a capability, abstract class for a common base."],
-["OOP","B","Overloading vs overriding?","Overloading: same name, different parameters, resolved at compile time. Overriding: subclass redefines a method with the same signature, resolved at runtime (dynamic dispatch). Return type may be covariant; visibility cannot be reduced."],
-["OOP","M","Composition vs inheritance?","Inheritance is IS-A and tightly couples child to parent. Composition is HAS-A: flexible, swappable at runtime, easier to test. Prefer composition unless it is a true subtype."],
-["OOP","M","Explain SOLID.","S: one reason to change. O: open for extension, closed for modification. L: subtypes must be substitutable. I: small focused interfaces. D: depend on abstractions, not concretions (what DI does)."],
-["OOP","M","Association vs aggregation vs composition?","Association: uses-a. Aggregation: has-a, parts live independently (Team-Player). Composition: has-a, parts die with the owner (House-Room)."],
-["OOP","A","Why no multiple class inheritance? How do interfaces cope?","Diamond problem: ambiguous inherited state and methods. Interfaces carry no state; if two defaults clash the class must override and may call `A.super.hello()`."],
-["Core","B","== vs equals()?","`==` compares references (values for primitives). `equals()` compares logical content when overridden. Use equals for Strings and objects."],
-["Core","M","equals() and hashCode() contract?","Equal objects must have equal hash codes, and the hash must stay stable while the fields used do not change. Break it and HashMap/HashSet lose entries."],
-["Core","B","Is Java pass by value or reference?","Always by value. For objects the value is a copy of the reference: you can mutate the object, but reassigning the parameter does not affect the caller."],
-["Core","B","final vs finally vs finalize?","`final`: constant, non-overridable method, non-inheritable class. `finally`: block that runs after try/catch. `finalize()`: deprecated GC hook; use try-with-resources or Cleaner."],
-["Core","B","Stack vs heap?","Stack: per-thread frames, locals, references; fast and auto-freed. Heap: shared, holds all objects, garbage collected."],
-["Core","M","How do you create an immutable class?","Final class, private final fields, no setters, defensive copies of mutable inputs and outputs. Or simply use a record."],
-["Core","M","Shallow vs deep copy?","Shallow copies references, so nested objects are shared (default `clone()`). Deep copies the whole graph via copy constructors, serialization or manual copying."],
-["Core","M","Integer cache gotcha?","`Integer a=127,b=127; a==b` is true (cached -128 to 127); with 128 it is false. Compare wrappers with equals. Unboxing null throws NPE."],
-["Core","M","Serialization, transient and serialVersionUID?","Converting an object to bytes via `Serializable`. `transient` fields are skipped. serialVersionUID versions the class so incompatible changes are detected on deserialization."],
-["Core","A","Generics: type erasure and PECS?","Generics are erased at compile time, so no `new T()` or `instanceof List<String>`. PECS: Producer `? extends T` (read), Consumer `? super T` (write)."],
-["Strings","B","Why is String immutable?","Enables the string pool, thread safety, safe HashMap keys, cached hashCode and security (class names, paths, credentials)."],
-["Strings","B","String vs StringBuilder vs StringBuffer?","String is immutable. StringBuilder is mutable, not thread-safe, fast. StringBuffer is mutable and synchronized, slower. Use StringBuilder in loops."],
-["Strings","M","`new String('a')` vs a literal; what does intern() do?","A literal reuses the pool. `new` always creates a heap object. `intern()` returns the pooled instance."],
-["Collections","M","How does HashMap work internally?","Key hash picks a bucket in an array of nodes. Collisions chain in a list, treeified to a red-black tree at 8+ entries. Resizes (doubles) at load factor 0.75. Average O(1) lookup."],
-["Collections","M","HashMap vs ConcurrentHashMap vs Hashtable?","HashMap: not thread-safe, one null key allowed. Hashtable: fully synchronized legacy, no nulls. ConcurrentHashMap: CAS and bin-level locking, no nulls, best for concurrency."],
-["Collections","B","ArrayList vs LinkedList?","ArrayList: array-backed, O(1) get, O(n) middle insert. LinkedList: O(1) insert at a known node but O(n) access and more memory. ArrayList wins in most cases."],
-["Collections","B","HashSet vs LinkedHashSet vs TreeSet?","HashSet: unordered, O(1), backed by HashMap. LinkedHashSet: insertion order. TreeSet: sorted, O(log n), needs Comparable or Comparator."],
-["Collections","B","Comparable vs Comparator?","Comparable: natural order inside the class (`compareTo`). Comparator: external and reusable, e.g. `Comparator.comparing(Emp::getSalary).reversed()`."],
-["Collections","M","Fail-fast vs fail-safe iterators?","Fail-fast (ArrayList, HashMap) throws ConcurrentModificationException on structural change. Fail-safe or weakly consistent (CopyOnWriteArrayList, ConcurrentHashMap) iterate a snapshot or tolerate changes."],
-["Collections","M","Why should HashMap keys be immutable?","If a key mutates after insertion its hash changes and the entry becomes unreachable. Strings and wrappers make ideal keys."],
-["Collections","M","List.of() vs Arrays.asList() vs unmodifiableList()?","`List.of`: truly immutable, no nulls. `Arrays.asList`: fixed size, writes through to the array. `unmodifiableList`: read-only view; changes to the source still show."],
-["Exceptions","B","Checked vs unchecked exceptions?","Checked (extend Exception) must be caught or declared: IOException, SQLException. Unchecked (RuntimeException) are programming errors: NPE, IllegalArgumentException. Errors (OOM) are not meant to be caught."],
-["Exceptions","B","throw vs throws?","`throw` raises an exception instance. `throws` declares what a method may propagate."],
-["Exceptions","M","Does finally always run?","Yes, except on System.exit, JVM crash or an infinite loop. A `return` in finally overrides the try's return and swallows exceptions, so avoid it."],
-["Exceptions","M","What is try-with-resources?","Auto-closes `AutoCloseable` resources in reverse order, even on exceptions. Exceptions from close() are attached as suppressed.","try (var in = Files.newBufferedReader(path)) {\n  return in.readLine();\n}"],
-["Exceptions","A","Custom exception best practices?","Extend RuntimeException for business errors, chain the cause (`new X(msg, e)`), never swallow, and translate at layer boundaries (e.g. @ControllerAdvice)."],
-["Java 8","B","Lambdas and functional interfaces?","A lambda is an anonymous function for a functional interface (exactly one abstract method) such as Runnable, Comparator or Predicate. `@FunctionalInterface` enforces it."],
-["Java 8","B","Core functional interfaces?","Predicate (test), Function (apply), Consumer (accept), Supplier (get), UnaryOperator, BinaryOperator, plus Bi- variants."],
-["Java 8","M","map vs flatMap?","`map` is one-to-one. `flatMap` maps each element to a stream and flattens, e.g. `orders.stream().flatMap(o -> o.getItems().stream())`."],
-["Java 8","M","Intermediate vs terminal operations?","Intermediate ops (filter, map, sorted) return streams and are lazy. Nothing runs until a terminal op (collect, forEach, count). A stream cannot be reused."],
-["Java 8","M","Collectors.groupingBy example?","Groups elements into a Map by a classifier, with an optional downstream collector.","Map<String, Double> avg = emps.stream()\n  .collect(Collectors.groupingBy(Employee::getDept,\n           Collectors.averagingDouble(Employee::getSalary)));"],
-["Java 8","M","Optional: orElse vs orElseGet?","`orElse(x)` always evaluates x; `orElseGet(supplier)` only when empty. Use orElseGet for expensive defaults. Avoid Optional for fields and parameters."],
-["Java 8","M","toMap with duplicate keys?","Throws IllegalStateException. Pass a merge function: `toMap(k, v, (a, b) -> a)`."],
-["Java 8","M","Default and static interface methods?","Let interfaces evolve without breaking implementors. A class method wins over an interface default; two clashing defaults must be resolved explicitly."],
-["Java 8","A","When to avoid parallel streams?","They use the shared ForkJoin common pool. Avoid for small data, blocking IO, and stateful or order-dependent operations. Measure first."],
-["Java 8","A","CompletableFuture basics?","Async pipeline: `supplyAsync`, `thenApply`, `thenCompose`, `thenCombine`, `allOf`, `exceptionally`. Pass your own Executor for IO tasks."],
-["Java 8","B","java.time vs Date?","Immutable and thread-safe: LocalDate, LocalDateTime, ZonedDateTime, Instant, Duration, Period, DateTimeFormatter. Replaces Date, Calendar and SimpleDateFormat."],
-["Java 9-17","B","What is `var` (Java 10)?","Local variable type inference. Still statically typed; not allowed for fields, parameters or return types."],
-["Java 9-17","B","Records (Java 16)?","Immutable data carriers with generated constructor, accessors, equals, hashCode and toString. Can implement interfaces; compact constructors validate input.","record Point(int x, int y) {\n  Point { if (x < 0) throw new IllegalArgumentException(); }\n}"],
-["Java 9-17","B","Text blocks (Java 15)?","Multi-line strings with triple quotes, ideal for JSON and SQL. Indentation is stripped automatically."],
-["Java 9-17","M","Switch expressions (Java 14)?","Arrow form that returns a value, no fall-through, must be exhaustive: `int d = switch (day) { case MON, TUE -> 1; default -> 0; };`"],
-["Java 9-17","M","Sealed classes (Java 17)?","`sealed ... permits A, B` restricts subclasses (each final, sealed or non-sealed). Gives closed hierarchies and exhaustive switches."],
-["Java 9-17","M","Pattern matching for instanceof (Java 16)?","`if (o instanceof String s && s.length() > 3)` tests and casts in one step."],
-["Java 9-17","M","Other handy additions?","`List.of/Map.of/Set.of` (9), `Stream.toList()` (16), `isBlank/strip/lines/repeat` on String (11), standard HttpClient (11), helpful NullPointerException messages (14)."],
-["Java 9-17","A","What is the module system (JPMS)?","Java 9 `module-info.java` declares `requires` and `exports` for strong encapsulation and smaller runtimes. Most Spring apps still run on the classpath."],
-["Java 21+","M","Virtual threads (Java 21)?","Lightweight JVM-managed threads that unmount while blocked on IO. Great for blocking request-per-thread servers. Do not pool them; avoid long synchronized pinning. Spring Boot 3.2+: `spring.threads.virtual.enabled=true`.","try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {\n  ex.submit(() -> callApi());\n}"],
-["Java 21+","M","Pattern matching for switch and record patterns?","Switch on types and destructure records, with guards. Exhaustive when the hierarchy is sealed.","double a = switch (shape) {\n  case Circle c -> c.area();\n  case Rect(int w, int h) when w == h -> w * w;\n  case Rect r -> r.area();\n};"],
-["Java 21+","M","Sequenced collections (Java 21)?","New SequencedCollection, SequencedSet and SequencedMap add `getFirst()`, `getLast()`, `reversed()` and `addFirst()` to List, Deque, LinkedHashSet and LinkedHashMap."],
-["Java 21+","A","Structured concurrency and scoped values?","Structured concurrency treats related subtasks as one unit with joint cancellation (still preview). Scoped values are immutable, inheritable alternatives to ThreadLocal, finalized in newer releases. Check your JDK version first."],
-["Concurrency","B","Process vs thread; thread lifecycle?","A process has isolated memory; threads share the process heap. States: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED."],
-["Concurrency","B","Runnable vs Callable?","Runnable: `run()`, no result, no checked exceptions. Callable: `call()` returns a value and may throw; submit returns a Future."],
-["Concurrency","M","synchronized vs ReentrantLock?","synchronized is simple and auto-released. ReentrantLock adds tryLock, timeouts, fairness, interruptibility and Conditions, but must be unlocked in finally."],
-["Concurrency","M","What does volatile do?","Guarantees visibility and ordering across threads, not atomicity: `count++` is still unsafe. Use Atomic classes or locks."],
-["Concurrency","M","wait() vs sleep()?","`wait` (on Object, inside synchronized) releases the monitor until notified. `sleep` pauses the thread and keeps its locks."],
-["Concurrency","M","Deadlock: causes and prevention?","Circular wait on locks. Prevent with a global lock order, tryLock with timeout, or fewer locks. Diagnose with a thread dump (jstack)."],
-["Concurrency","M","ExecutorService and pool sizing?","Reuses threads via a queue. CPU-bound: about the core count; IO-bound: larger. Prefer ThreadPoolExecutor with a bounded queue over `newFixedThreadPool` (unbounded queue risks OOM). Always shut down."],
-["Concurrency","A","Atomic classes and CAS?","Compare-and-swap gives lock-free updates (`AtomicInteger.incrementAndGet`). Use LongAdder under heavy contention; AtomicStampedReference solves ABA."],
-["Concurrency","A","CountDownLatch vs CyclicBarrier vs Semaphore?","Latch: one-time wait for N events. Barrier: N threads wait for each other, reusable. Semaphore: limits concurrent permits."],
-["Concurrency","A","ThreadLocal and its leak risk?","Per-thread storage. In thread pools values outlive requests, so always call `remove()` in finally."],
-["JVM","B","JDK vs JRE vs JVM?","JVM runs bytecode. JRE = JVM + libraries. JDK = JRE + compiler and tools (javac, jstack, jcmd)."],
-["JVM","M","JVM memory areas?","Heap (young: Eden + Survivors; old), Metaspace (class metadata, native memory), thread stacks, PC registers, native stacks, code cache."],
-["JVM","M","How does garbage collection work?","Objects unreachable from GC roots are collected. New objects start in Eden and survive minor GCs into old gen. G1 is the default; ZGC and Shenandoah give very low pauses."],
-["JVM","M","Common causes of memory leaks?","Growing static collections, unclosed resources, listeners never removed, ThreadLocal in pools, caches without eviction. Find them with a heap dump (jmap, MAT)."],
-["JVM","M","OutOfMemoryError vs StackOverflowError?","OOM: heap, metaspace or native memory exhausted. SOE: recursion too deep for the thread stack. Tune -Xmx and -Xss, but fix the root cause."],
-["JVM","A","Class loading and JIT?","Bootstrap, Platform, Application loaders with parent delegation. Phases: load, link (verify, prepare, resolve), initialize. JIT compiles hot methods (C1/C2) at runtime."],
-["JVM","A","Strong, soft, weak and phantom references?","Strong blocks GC. Soft is cleared under memory pressure (caches). Weak is cleared at the next GC (WeakHashMap). Phantom is for cleanup hooks."],
-["Design","M","Thread-safe Singleton?","Best: an enum, or the holder i
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="75 Java interview questions and answers for backend developers with 2.5 years of experience.">
+  <title>Java Notes · Java Backend Prep</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="shared.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html">&lt;/&gt; Java Prep</a>
+      <nav class="site-links" aria-label="Main navigation">
+        <a href="index.html">Tracker</a>
+        <a href="sql.html">SQL</a>
+        <a href="java-notes.html" aria-current="page">Notes</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">◐ Theme</button>
+    </div>
+  </header>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">JAVA INTERVIEW PREP · 2.5 YEARS EXPERIENCE</p>
+      <h1>Java Notes</h1>
+      <p class="muted">75 simple questions and answers across core Java, modern features, concurrency, the JVM and design patterns.</p>
+      <div class="notes-progress" aria-live="polite">
+        <div class="stats"><b id="progress-count">0 / 75 revised</b><span id="progress-percent">0%</span></div>
+        <div class="progress-track"><i id="progress-fill"></i></div>
+      </div>
+    </header>
+
+    <section class="sticky-tools notes-tools" aria-label="Search and filter Java questions">
+      <div class="notes-controls">
+        <input id="search" type="search" placeholder="Search Java questions…" aria-label="Search Java questions">
+        <select id="level" aria-label="Filter by difficulty">
+          <option value="all">All levels</option>
+          <option value="Basic">Basic</option>
+          <option value="Mid">Mid</option>
+          <option value="Adv">Adv</option>
+        </select>
+      </div>
+      <nav id="topics" class="topic-nav notes-topics" aria-label="Filter by topic"></nav>
+    </section>
+
+    <section id="questions" class="notes-list" aria-label="Java interview questions"></section>
+    <p id="empty" class="empty">No questions match those filters.</p>
+    <footer>Revised ticks are saved in this browser. Spring, JPA and SQL are covered in the tracker and SQL practice page. <button id="reset-notes" type="button">Reset</button></footer>
+  </main>
+  <script>
+    const topics = [
+      { name: "OOP", questions: [
+        ["Explain encapsulation.", "Protects the internal state of an object by restricting direct access to its data and providing controlled access through methods like getters and setters , This protects data from wrong values.", "Basic"],
+        ["What is abstraction?", "Show only what a class does and hide the messy code inside. For example, you call car.start() without knowing how the engine works. Interfaces and abstract classes do this.", "Basic"],
+        ["What is inheritance, and when should you avoid it?", "One class gets the fields and methods of a parent class using extends. Avoid it when the child is not truly a type of the parent, or when putting one object inside another (composition) is simpler.", "Basic"],
+        ["What is polymorphism?", "One parent name, many forms. You can store a Dog or Cat in an Animal variable, and Java will automatically run the Dog or Cat version of sound() when called.", "Basic"],
+        ["Interface versus abstract class?", "An interface is just a list of rules (methods) that any class can sign up for, and a class can implement many interfaces. An abstract class is a half-built parent class with shared variables and code, and a class can extend only one.", "Basic"],
+        ["Overloading versus overriding?", "Overloading: same method name in the same class, but different inputs (parameters). Overriding: a child class replaces a method it got from its parent class.", "Basic"],
+        ["What is the difference between composition and inheritance?", "Inheritance means 'is-a' (Car extends Vehicle). Composition means 'has-a' (Car holds an Engine object inside it). Composition is easier to change without breaking code.", "Mid"],
+        ["What do the SOLID principles encourage?", "Five simple rules for clean code: give each class one job, add new features without editing old code, make child classes safe to swap in, keep interfaces small, and rely on interfaces instead of fixed classes.", "Mid"]
+      ]},
+      { name: "Core Java", questions: [
+        ["JDK, JRE and JVM: how do they differ?", "JVM runs your Java program. JRE has the JVM plus basic files needed to run Java apps. JDK has everything in JRE plus tools to write and compile code (like javac).", "Basic"],
+        ["Is Java pass-by-value or pass-by-reference?", "Always pass-by-value. For numbers, Java copies the number. For objects, Java copies the memory address—so changing a field inside the object affects the original, but pointing the parameter to a brand-new object does not.", "Basic"],
+        ["What is the difference between stack and heap memory?", "Stack is small, fast memory for running methods and local variables (each thread gets its own). Heap is big shared memory where all created objects live until Garbage Collection cleans them.", "Basic"],
+        ["What do final, finally and finalize mean?", "final makes a variable constant, stops a method from being overridden, or stops a class from being extended. finally is a block after try/catch that always runs. finalize was an old cleanup method before GC—never use it.", "Basic"],
+        ["Why must equals and hashCode be consistent?", "If two objects are equal with equals(), they must give the exact same number from hashCode(). Otherwise, HashMap and HashSet will look in the wrong bucket and fail to find your object.", "Mid"],
+        ["What is an immutable class, and how do you make one?", "An object whose values can never change after it is created (like String). Make the class final, make all fields private final, remove all setters, and return copies of any mutable fields like Lists or Dates.", "Mid"],
+        ["What is the difference between == and equals()?", "== checks if two variables point to the exact same object in memory (or compares raw numbers). equals() checks if two objects have the same content/value.", "Basic"],
+        ["What are generics and type erasure?", "Generics (like List<String>) check data types while you write code so you do not put an Integer into a String list by mistake. Type erasure removes that <String> info when the app runs.", "Mid"],
+        ["What is a shallow copy versus a deep copy?", "Shallow copy duplicates the main object, but both copies still share the same inner objects. Deep copy duplicates the main object AND all inner objects so they are 100% separate.", "Mid"]
+      ]},
+      { name: "Strings", questions: [
+        ["Why is String immutable?", "Once a String is made, its text cannot be changed. This saves memory (via the String Pool), keeps it safe when multiple threads share it, and makes it great as a HashMap key.", "Basic"],
+        ["What is the string pool?", "A special storage spot in heap memory where Java keeps one copy of each string literal. If you write \"hello\" twice, both variables share the exact same object.", "Basic"],
+        ["StringBuilder versus StringBuffer?", "Both let you edit text without creating tons of new String objects. Use StringBuilder in normal code because it is faster. StringBuffer is older and slower because it locks methods for thread safety.", "Basic"],
+        ["Why can changing a String appear to create a new object?", "Because String cannot be changed in place. Calling str.toUpperCase() leaves the old String untouched and gives you a brand-new String back.", "Basic"],
+        ["How should you compare strings?", "Always use str1.equals(str2) to check if the text matches (or equalsIgnoreCase() to ignore capital letters). Never use == for text comparison.", "Basic"],
+        ["When is StringJoiner useful?", "Use it when you want to join words with a separator plus a start and end wrapper, like turning a, b, c into [a, b, c]. For simple joining without wrappers, String.join() is easier.", "Mid"]
+      ]},
+      { name: "Collections", questions: [
+        ["List, Set and Map: what are the main differences?", "List keeps items in order and allows duplicates. Set holds only unique items (no duplicates). Map stores key-value pairs where every key is unique.", "Basic"],
+        ["ArrayList versus LinkedList?", "ArrayList uses a normal array inside—super fast when getting items by index like list.get(5). LinkedList links items together like a chain—good for adding/removing at the ends, slow for get(5).", "Basic"],
+        ["How does HashMap work at a high level?", "It turns the key into a number (hashCode) to pick a storage slot (bucket), then uses equals() to find the exact key inside that slot. When it gets too full, it doubles its size.", "Mid"],
+        ["What happens when two keys have the same hash code?", "Both keys go into the same bucket. HashMap stores them together in that bucket and uses equals() to tell them apart when you call get().", "Mid"],
+        ["HashMap versus ConcurrentHashMap?", "HashMap breaks or loses data if multiple threads edit it at the same time. ConcurrentHashMap locks only small parts at a time so many threads can safely read and write together (and it bans null keys/values).", "Mid"],
+        ["HashSet versus TreeSet?", "HashSet stores unique items in random order and is very fast. TreeSet stores unique items in sorted order (like A-Z or 1-10), which is slightly slower.", "Basic"],
+        ["Comparable versus Comparator?", "Comparable puts the main sorting rule inside the class itself (using compareTo). Comparator is a separate sorting rule outside the class, useful when you want multiple ways to sort (by name, by price, etc.).", "Basic"],
+        ["What is a fail-fast iterator?", "If you loop over a list with a for-each loop and add/remove items from the list directly at the same time, Java immediately throws ConcurrentModificationException to warn you of a bug.", "Mid"],
+        ["When would you use a Queue or Deque?", "Use a Queue for first-in, first-out tasks (like a ticket line). Use a Deque (double-ended queue) when you need to add or remove items from both the front and the back.", "Basic"]
+      ]},
+      { name: "Exceptions", questions: [
+        ["Checked versus unchecked exceptions?", "Checked exceptions (like IOException) force you to handle them with try/catch or throws—used for outside issues like missing files. Unchecked exceptions (RuntimeException) are usually coding bugs like NullPointerException.", "Basic"],
+        ["throw versus throws?", "throw is used inside a method to actually fire an error right now. throws is written on the method header to warn callers that this method might fail.", "Basic"],
+        ["Why use try-with-resources?", "When you open a file or database connection inside try(...), Java automatically closes it when the block ends—even if an error happens. No need to write close() in finally.", "Mid"],
+        ["How do you design a useful custom exception?", "Extend RuntimeException (or Exception if callers must handle it), give it a clear name like UserNotFoundException, pass the original error cause, and include helpful IDs in the message.", "Mid"],
+        ["What is the purpose of finally?", "A block after try/catch that always runs whether an error happened or not. Usually used to clean up resources if you are not using try-with-resources.", "Basic"]
+      ]},
+      { name: "Java 8", questions: [
+        ["What is a functional interface?", "An interface that has only ONE abstract method (like Runnable or Comparator). Because there is only one method, you can write it cleanly as a lambda.", "Basic"],
+        ["What is a lambda expression?", "A quick, short way to write a small function without creating a full class, like n -> n * 2. Any local variable you use inside it cannot be changed later.", "Basic"],
+        ["Predicate, Function, Consumer and Supplier?", "Predicate: takes input, returns true/false. Function: takes input, returns a changed output. Consumer: takes input, returns nothing. Supplier: takes nothing, gives you a value.", "Basic"],
+        ["What is a method reference?", "An even shorter lambda that just points to an existing method, like String::toLowerCase instead of s -> s.toLowerCase().", "Basic"],
+        ["Intermediate versus terminal Stream operations?", "Intermediate steps (filter, map) just set up the pipeline and do nothing yet. Terminal steps (collect, count, forEach) actually run the stream and give you the final answer.", "Mid"],
+        ["map versus flatMap?", "map changes each item into one new item (1-to-1). flatMap changes each item into a list/stream of items and merges them all into one flat list (1-to-many).", "Mid"],
+        ["What is Optional for?", "A safe wrapper box for a return value that might be null. It reminds the caller to check if the value is empty instead of crashing with a NullPointerException.", "Mid"],
+        ["orElse versus orElseGet?", "orElse(backup()) always runs backup() even if the value is already there. orElseGet(() -> backup()) only runs backup() when the Optional is actually empty.", "Mid"]
+      ]},
+      { name: "Java 9–17", questions: [
+        ["What problem do Java modules address?", "Modules let large apps hide internal packages from other parts of the code and clearly list which libraries they need to run.", "Mid"],
+        ["What is var, and what are its limits?", "var lets Java guess a local variable's type from its value (like var name = \"Sam\"). It still has a fixed type, and you can only use it for local variables with an initial value.", "Basic"],
+        ["What are records?", "A super-short way to write a data-only class (like a DTO). Java automatically writes the constructor, getters, equals, hashCode, and toString for you, and makes the fields final.", "Mid"],
+        ["What are sealed classes?", "A class or interface that lists the exact child classes allowed to extend it (using permits). Nobody else can create unexpected subclasses.", "Mid"],
+        ["What did switch expressions add?", "switch can now return a value directly into a variable, uses clean -> arrows without needing break statements, and uses yield to return from multi-line cases.", "Mid"]
+      ]},
+      { name: "Java 21+", questions: [
+        ["What are virtual threads?", "Super-lightweight threads managed by Java instead of the OS. You can run millions of them at once, making them great for apps waiting on database or API calls.", "Mid"],
+        ["What are record patterns?", "A shortcut to unpack a record's fields directly inside an if (obj instanceof Point(int x, int y)) or switch check without calling getters.", "Adv"],
+        ["What are sequenced collections?", "New common methods across ordered Lists, Sets, and Maps so you can easily call getFirst(), getLast(), or reversed() the same way everywhere.", "Mid"],
+        ["How do modern switch patterns help?", "switch can now check object types, unpack records, add extra if (when) conditions, and warn you at compile time if you forgot to handle a case.", "Adv"]
+      ]},
+      { name: "Concurrency", questions: [
+        ["Process versus thread?", "A process is a whole running app with its own private memory. A thread is a worker inside that app—multiple threads share the app's memory to do tasks at the same time.", "Basic"],
+        ["Runnable versus Callable?", "Both represent a task to run in a thread. Runnable returns nothing and cannot throw checked exceptions; Callable returns a result and can throw checked exceptions.", "Basic"],
+        ["What does synchronized guarantee?", "Only one thread can enter that locked block or method at a time, and any changes it makes to variables are immediately visible to the next thread that enters.", "Mid"],
+        ["What does volatile guarantee?", "Every thread always reads the freshest value of that variable straight from main memory instead of a stale CPU cache. Note: it does not make count++ thread-safe.", "Mid"],
+        ["What is a race condition?", "A bug where two threads edit the same data at the exact same time, and the final answer depends on which thread got lucky and finished first.", "Basic"],
+        ["How can deadlocks be prevented?", "Deadlock is when Thread A holds Lock 1 waiting for Lock 2, while Thread B holds Lock 2 waiting for Lock 1. Prevent it by always grabbing locks in the exact same order.", "Mid"],
+        ["ExecutorService versus creating threads manually?", "Creating raw threads with new Thread() is expensive. ExecutorService keeps a reusable pool of worker threads ready to run tasks cleanly and shut down properly.", "Mid"],
+        ["Future versus CompletableFuture?", "Future holds a background result, but you have to pause (block) your thread with .get() to read it. CompletableFuture lets you attach callbacks (.thenApply) that run automatically when the result is ready.", "Mid"]
+      ]},
+      { name: "JVM", questions: [
+        ["What are the main stages of class loading?", "1. Loading: reads the .class file. 2. Linking: checks the bytecode is safe and sets up static variables. 3. Initialization: runs static blocks and assigns starting values.", "Adv"],
+        ["What is garbage collection?", "Java's automatic memory cleaner. It finds objects on the heap that no variable points to anymore and deletes them to free up RAM.", "Basic"],
+        ["What is the JIT compiler?", "Just-In-Time compiler. It watches which methods run most often and translates them into super-fast native machine code while your app is running.", "Mid"],
+        ["StackOverflowError versus OutOfMemoryError?", "StackOverflowError means a method called itself too many times (like infinite recursion) and filled the call stack. OutOfMemoryError means the heap ran out of RAM for new objects.", "Basic"],
+        ["What is a memory leak in a garbage-collected language?", "When you forget to remove unused objects from a long-lived list, map, or static cache—so Garbage Collection thinks you still need them and never deletes them.", "Mid"],
+        ["What is a class loader?", "The JVM tool that finds .class files and loads them into memory. It asks its parent loader first so core Java classes (like String) cannot be faked.", "Mid"],
+        ["How do heap and stack differ in a thread dump or memory discussion?", "A thread dump shows every thread's stack (which line of code each thread is stuck on right now). A heap dump shows all objects sitting in RAM and which ones are eating memory.", "Basic"]
+      ]},
+      { name: "Design patterns", questions: [
+        ["What is the Singleton pattern, and what are its risks?", "Makes sure only one single object of a class exists across the whole app. The risk is hidden global state that makes unit testing hard—Spring beans or enums are usually better.", "Mid"],
+        ["What does the Factory pattern solve?", "Hides messy new Object() creation logic inside one helper method or class so callers just ask for what they need without knowing which exact subclass gets built.", "Basic"],
+        ["When is Builder useful?", "When creating an object with lots of optional fields (like User.builder().name(\"Sam\").age(25).build()), avoiding confusing constructors with 10 parameters.", "Basic"],
+        ["What is the Strategy pattern?", "Put different algorithms (like CreditCardPayment and UpiPayment) behind one interface so you can swap how something works without messy if/else blocks.", "Mid"],
+        ["What is the Observer pattern?", "A publish-subscribe setup: when one object changes state, it automatically notifies all objects subscribed to it (like event listeners).", "Mid"],
+        ["How do you choose a design pattern?", "Never force a pattern just to look clever. Spot the pain point first (like too many if/else blocks or hard-to-build objects) and pick the simplest pattern that fixes it.", "Adv"]
+      ]}
+    ];
+
+    const storageKey = "javaNotesRevisedV1";
+    const questions = topics.flatMap((topic) =>
+      topic.questions.map(([question, answer, level]) => ({ topic: topic.name, question, answer, level }))
+    );
+    const topicsEl = document.getElementById("topics");
+    const listEl = document.getElementById("questions");
+    const searchEl = document.getElementById("search");
+    const levelEl = document.getElementById("level");
+    const emptyEl = document.getElementById("empty");
+    const resetEl = document.getElementById("reset-notes");
+    let revised = {};
+    let activeTopic = "All";
+    try {
+      revised = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (!revised || typeof revised !== "object" || Array.isArray(revised)) revised = {};
+    } catch (error) {
+      console.warn("Could not read saved Java notes progress.", error);
+    }
+
+    const topicButtons = [{ name: "All" }, ...topics].map((topic) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "topic-nav-button";
+      button.textContent = topic.name;
+      button.dataset.topic = topic.name;
+      button.setAttribute("aria-pressed", topic.name === activeTopic ? "true" : "false");
+      button.addEventListener("click", () => {
+        activeTopic = topic.name;
+        render();
+      });
+      topicsEl.appendChild(button);
+      return button;
+    });
+
+    const questionCards = questions.map((item, index) => {
+      const card = document.createElement("details");
+      card.className = "note";
+      card.dataset.index = String(index);
+      card.dataset.topic = item.topic;
+      card.dataset.level = item.level;
+      const summary = document.createElement("summary");
+      const question = document.createElement("span");
+      question.className = "note-question";
+      question.textContent = item.question;
+      const meta = document.createElement("span");
+      meta.className = "note-meta";
+      const levelBadge = document.createElement("span");
+      levelBadge.className = "level-badge";
+      levelBadge.textContent = item.level;
+      meta.appendChild(levelBadge);
+      summary.append(question, meta);
+      const answer = document.createElement("div");
+      answer.className = "note-answer";
+      const paragraph = document.createElement("p");
+      paragraph.textContent = item.answer;
+      const label = document.createElement("label");
+      label.className = "revised";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(revised[index]);
+      checkbox.setAttribute("aria-label", "Mark revised: " + item.question);
+      checkbox.addEventListener("click", (event) => event.stopPropagation());
+      checkbox.addEventListener("change", () => {
+        revised[index] = checkbox.checked;
+        card.classList.toggle("done", checkbox.checked);
+        saveProgress();
+        updateProgress();
+      });
+      label.append(checkbox, document.createTextNode("Revised"));
+      answer.append(paragraph, label);
+      card.append(summary, answer);
+      card.classList.toggle("done", checkbox.checked);
+      listEl.appendChild(card);
+      return { card, checkbox, item, text: (item.question + " " + item.answer).toLowerCase() };
+    });
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(revised));
+      } catch (error) {
+        console.warn("Could not save Java notes progress.", error);
+      }
+    }
+
+    function updateProgress() {
+      const count = questions.reduce((total, _, index) => total + (revised[index] ? 1 : 0), 0);
+      const percent = questions.length ? Math.round(count / questions.length * 100) : 0;
+      document.getElementById("progress-count").textContent = count + " / " + questions.length + " revised";
+      document.getElementById("progress-percent").textContent = percent + "%";
+      document.getElementById("progress-fill").style.width = percent + "%";
+    }
+
+    function render() {
+      const term = searchEl.value.trim().toLowerCase();
+      const level = levelEl.value;
+      let visible = 0;
+      questionCards.forEach(({ card, item, text }) => {
+        const show = (activeTopic === "All" || item.topic === activeTopic) &&
+          (level === "all" || item.level === level) && (!term || text.includes(term));
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      topicButtons.forEach((button) => {
+        const active = button.dataset.topic === activeTopic;
+        button.classList.toggle("on", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      emptyEl.style.display = visible ? "none" : "block";
+      updateProgress();
+    }
+
+    resetEl.addEventListener("click", () => {
+      revised = {};
+      saveProgress();
+      questionCards.forEach(({ card, checkbox }) => {
+        checkbox.checked = false;
+        card.classList.remove("done");
+        card.open = false;
+      });
+      updateProgress();
+    });
+
+    searchEl.addEventListener("input", render);
+    levelEl.addEventListener("change", render);
+    render();
+    if (questions.length !== 75) console.error("Expected 75 Java notes questions, found " + questions.length + ".");
+  </script>
+</body>
+</html>
